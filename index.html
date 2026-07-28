@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>孕期工作台</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="app-container">
+        <!-- 左侧导航栏 -->
+        <nav class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">🤰</div>
+                <div class="logo-text">孕期助手</div>
+            </div>
+            <ul class="nav-list" id="navList">
+                <li class="nav-item active" data-page="home">
+                    <span class="nav-icon">🏠</span>
+                    <span class="nav-text">首页</span>
+                </li>
+                <li class="nav-item" data-page="supplements">
+                    <span class="nav-icon">💊</span>
+                    <span class="nav-text">补剂</span>
+                </li>
+                <li class="nav-item" data-page="weight">
+                    <span class="nav-icon">⚖️</span>
+                    <span class="nav-text">体重</span>
+                </li>
+                <li class="nav-item" data-page="fetal">
+                    <span class="nav-icon">💓</span>
+                    <span class="nav-text">胎心</span>
+                </li>
+                <li class="nav-item" data-page="checkup">
+                    <span class="nav-icon">📅</span>
+                    <span class="nav-text">产检预约</span>
+                </li>
+                <li class="nav-item" data-page="reports">
+                    <span class="nav-icon">📋</span>
+                    <span class="nav-text">产检报告</span>
+                </li>
+                <li class="nav-item" data-page="accounting">
+                    <span class="nav-icon">💰</span>
+                    <span class="nav-text">记账</span>
+                </li>
+                <li class="nav-item" data-page="items">
+                    <span class="nav-icon">🎒</span>
+                    <span class="nav-text">物品准备</span>
+                </li>
+                <li class="nav-item" data-page="memo">
+                    <span class="nav-icon">📝</span>
+                    <span class="nav-text">备忘录</span>
+                </li>
+            </ul>
+            <div class="sidebar-bottom">
+                <div class="sidebar-actions">
+                    <button class="sidebar-action-btn" onclick="exportAllData()" title="导出备份">📤</button>
+                    <button class="sidebar-action-btn" onclick="document.getElementById('importFileInput').click()" title="导入恢复">📥</button>
+                </div>
+                <input type="file" id="importFileInput" accept=".json" style="display:none;" onchange="importAllData(event)">
+                <div class="sidebar-toggle" id="sidebarToggle">
+                    <span>◀</span>
+                </div>
+            </div>
+        </nav>
+
+        <!-- 主内容区 -->
+        <main class="main-content" id="mainContent">
+            <!-- 首页 -->
+            <section class="page active" id="page-home">
+                <div class="page-header">
+                    <h1>首页</h1>
+                    <p class="subtitle">记录美好孕期每一天</p>
+                </div>
+                <div class="home-content">
+                    <!-- 孕周卡片 -->
+                    <div class="card pregnancy-week-card">
+                        <div class="week-display">
+                            <div class="week-number" id="weekNumber">--</div>
+                            <div class="week-label">孕周</div>
+                        </div>
+                        <div class="pregnancy-info">
+                            <div class="info-item">
+                                <span class="info-label">末次月经</span>
+                                <span class="info-value" id="lmpDate">2026.3.13</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">预产期</span>
+                                <span class="info-value" id="dueDate">--</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">倒计时</span>
+                                <span class="info-value" id="countdown">--</span>
+                            </div>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="progressFill"></div>
+                        </div>
+                        <div class="progress-text" id="progressText">孕期进度 --%</div>
+                    </div>
+
+                    <!-- 今日概览 -->
+                    <div class="card overview-card">
+                        <div class="card-title">📋 今日概览</div>
+                        <div class="overview-grid">
+                            <div class="overview-item">
+                                <div class="overview-label">今日体重</div>
+                                <div class="overview-value" id="todayWeight">--</div>
+                                <div class="overview-unit">kg</div>
+                            </div>
+                            <div class="overview-item">
+                                <div class="overview-label">产检倒计时</div>
+                                <div class="overview-value" id="todayCheckup">--</div>
+                                <div class="overview-unit">天</div>
+                            </div>
+                            <div class="overview-item">
+                                <div class="overview-label">补剂打卡</div>
+                                <div class="overview-value" id="todaySupplements">0/0</div>
+                                <div class="overview-unit">已完成</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 今日补剂 -->
+                    <div class="card supplements-today-card">
+                        <div class="card-header">
+                            <div class="card-title">💊 今日补剂</div>
+                            <button class="btn-text" onclick="navigateTo('supplements')">管理</button>
+                        </div>
+                        <div class="supplements-list" id="homeSupplementsList">
+                            <!-- 动态生成 -->
+                        </div>
+                    </div>
+
+                    <!-- 孕期小科普 -->
+                    <div class="card tip-card">
+                        <div class="card-title">💡 孕期小科普</div>
+                        <div class="tip-content" id="dailyTip">
+                            <!-- 动态生成 -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 补剂 -->
+            <section class="page" id="page-supplements">
+                <div class="page-header">
+                    <h1>补剂管理</h1>
+                    <p class="subtitle">记录每日营养补充</p>
+                </div>
+                <div class="supplements-content">
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">📅 打卡日历</div>
+                            <div class="calendar-nav">
+                                <button onclick="changeSupplementMonth(-1)">◀</button>
+                                <span id="supplementMonthLabel">--</span>
+                                <button onclick="changeSupplementMonth(1)">▶</button>
+                            </div>
+                        </div>
+                        <div class="calendar-grid" id="supplementCalendar">
+                            <!-- 动态生成 -->
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">💊 我的补剂</div>
+                            <button class="btn-primary" onclick="showAddSupplementModal()">+ 添加补剂</button>
+                        </div>
+                        <div class="supplement-items" id="supplementItems">
+                            <!-- 动态生成 -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 体重 -->
+            <section class="page" id="page-weight">
+                <div class="page-header">
+                    <h1>体重与腹围</h1>
+                    <p class="subtitle">记录每次体重和腹围变化</p>
+                </div>
+                <div class="weight-content">
+                    <!-- 最新数据 -->
+                    <div class="card">
+                        <div class="card-title">📊 最新数据</div>
+                        <div class="weight-stats">
+                            <div class="stat-item">
+                                <div class="stat-label">当前体重</div>
+                                <div class="stat-value" id="currentWeight">--</div>
+                                <div class="stat-unit">kg</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-label">当前腹围</div>
+                                <div class="stat-value" id="currentWaist">--</div>
+                                <div class="stat-unit">cm</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-label">孕期增长</div>
+                                <div class="stat-value" id="weightGain">--</div>
+                                <div class="stat-unit">kg</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 直接记录 -->
+                    <div class="card">
+                        <div class="card-title">➕ 添加记录</div>
+                        <div class="weight-input-form">
+                            <div class="input-group">
+                                <label>记录日期</label>
+                                <input type="date" id="weightDate" value="">
+                            </div>
+                            <div class="input-row">
+                                <div class="input-group">
+                                    <label>体重 (kg)</label>
+                                    <input type="number" id="weightInput" step="0.1" placeholder="输入体重">
+                                </div>
+                                <div class="input-group">
+                                    <label>腹围 (cm)</label>
+                                    <input type="number" id="waistInput" step="0.1" placeholder="输入腹围">
+                                </div>
+                            </div>
+                            <div class="input-row">
+                                <div class="input-group">
+                                    <label>排便次数</label>
+                                    <input type="number" id="bowelInput" min="0" placeholder="0">
+                                </div>
+                            </div>
+                            <div class="input-group">
+                                <label>备注</label>
+                                <input type="text" id="weightNote" placeholder="记录当天水肿、饮食等情况">
+                            </div>
+                            <input type="hidden" id="weightEditId">
+                            <div class="weight-form-buttons">
+                                <button class="btn-primary" onclick="addWeightRecord()" id="weightSaveBtn">保存记录</button>
+                                <button class="btn-secondary" onclick="cancelWeightEdit()" id="weightCancelBtn" style="display:none;">取消编辑</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 趋势图 -->
+                    <div class="card">
+                        <div class="card-title">📈 趋势图</div>
+                        <div class="chart-container">
+                            <canvas id="weightChart"></canvas>
+                        </div>
+                        <div class="reference-range">
+                            <div class="range-item">
+                                <span class="range-dot" style="background:#a8d5ba"></span>
+                                <span>正常增长范围</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 历史记录 -->
+                    <div class="card">
+                        <div class="card-title">📋 历史记录</div>
+                        <div class="weight-history" id="weightHistory">
+                            <!-- 动态生成 -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 胎心 -->
+            <section class="page" id="page-fetal">
+                <div class="page-header">
+                    <h1>胎心监护</h1>
+                    <p class="subtitle">记录胎动与胎心数据</p>
+                </div>
+                <div class="fetal-tabs">
+                    <button class="fetal-tab active" data-tab="movement">胎动</button>
+                    <button class="fetal-tab" data-tab="monitor">胎心监护</button>
+                </div>
+                
+                <!-- 胎动 -->
+                <div class="fetal-tab-content active" id="tab-movement">
+                    <div class="card movement-card">
+                        <div class="movement-timer">
+                            <div class="timer-display" id="movementTimer">00:00</div>
+                            <div class="timer-label">计时中</div>
+                        </div>
+                        <div class="movement-stats">
+                            <div class="movement-stat">
+                                <div class="movement-stat-value" id="movementCount">0</div>
+                                <div class="movement-stat-label">胎动次数</div>
+                            </div>
+                        </div>
+                        <button class="movement-btn" id="movementBtn" onclick="recordMovement()">
+                            <span class="btn-icon">👶</span>
+                            <span class="btn-text">动一下 点一下</span>
+                        </button>
+                        <button class="btn-secondary btn-full" id="startTimerBtn" onclick="startMovementTimer()">开始60秒计时</button>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-title">📋 胎动历史记录</div>
+                        <div class="movement-records" id="movementRecords">
+                            <!-- 动态生成 -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 胎心监护 -->
+                <div class="fetal-tab-content" id="tab-monitor">
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">💓 胎心监护记录</div>
+                            <button class="btn-primary" onclick="showAddMonitorModal()">+ 添加记录</button>
+                        </div>
+                        <div class="monitor-records" id="monitorRecords">
+                            <!-- 动态生成 -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 产检预约 -->
+            <section class="page" id="page-checkup">
+                <div class="page-header">
+                    <h1>产检预约</h1>
+                    <p class="subtitle">产检倒计时与预约管理</p>
+                </div>
+                <div class="checkup-content">
+                    <!-- 产检倒计时 -->
+                    <div class="card countdown-card">
+                        <div class="countdown-icon">📅</div>
+                        <div class="countdown-label">下次产检倒计时</div>
+                        <div class="countdown-days" id="checkupCountdown">--</div>
+                        <div class="countdown-detail" id="checkupDetail">暂无预约</div>
+                    </div>
+
+                    <button class="btn-primary btn-full" onclick="showAddAppointmentModal()" style="margin-bottom:16px;">📅 添加预约</button>
+
+                    <!-- 产检预约 -->
+                    <div class="card">
+                        <div class="card-title">📅 产检预约</div>
+                        <div class="appointment-list" id="appointmentList">
+                            <!-- 动态生成 -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 产检报告 -->
+            <section class="page" id="page-reports">
+                <div class="page-header">
+                    <h1>产检报告</h1>
+                    <p class="subtitle">报告存档与指标对照</p>
+                </div>
+                <div class="reports-content">
+                    <button class="btn-primary btn-full" onclick="showAddReportModal()" style="margin-bottom:16px;">📋 记录产检报告</button>
+
+                    <!-- 报告存档 -->
+                    <div class="card">
+                        <div class="card-title">📋 产检报告存档</div>
+                        <div class="report-list" id="reportList">
+                            <!-- 动态生成 -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 记账 -->
+            <section class="page" id="page-accounting">
+                <div class="page-header">
+                    <h1>孕期记账</h1>
+                    <p class="subtitle">记录孕期每一笔开销</p>
+                </div>
+                <div class="accounting-tabs">
+                    <button class="accounting-tab active" data-tab="accounting-home">首页</button>
+                    <button class="accounting-tab" data-tab="accounting-bills">全部账单</button>
+                    <button class="accounting-tab" data-tab="accounting-stats">统计分析</button>
+                </div>
+
+                <!-- 记账首页 -->
+                <div class="accounting-tab-content active" id="tab-accounting-home">
+                    <!-- 数据卡片 -->
+                    <div class="card summary-cards">
+                        <div class="summary-card">
+                            <div class="summary-label">本月结余</div>
+                            <div class="summary-value" id="monthBalance">¥0.00</div>
+                        </div>
+                        <div class="summary-card">
+                            <div class="summary-label">本月收入</div>
+                            <div class="summary-value income" id="monthIncome">¥0.00</div>
+                        </div>
+                        <div class="summary-card">
+                            <div class="summary-label">本月支出</div>
+                            <div class="summary-value expense" id="monthExpense">¥0.00</div>
+                        </div>
+                    </div>
+
+                    <!-- 操作按钮 -->
+                    <div class="accounting-actions">
+                        <button class="btn-expense" onclick="showTransactionModal('expense')">记支出</button>
+                        <button class="btn-income" onclick="showTransactionModal('income')">记收入</button>
+                    </div>
+
+                    <!-- 快捷分类 -->
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">🏷️ 快捷分类</div>
+                            <button class="btn-text" onclick="showCategoryManagerModal()">管理</button>
+                        </div>
+                        <div class="category-grid" id="categoryGrid">
+                            <!-- 动态生成 -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 全部账单 -->
+                <div class="accounting-tab-content" id="tab-accounting-bills">
+                    <div class="card">
+                        <div class="bill-filters">
+                            <select id="billTypeFilter" onchange="renderBills()">
+                                <option value="all">全部</option>
+                                <option value="expense">支出</option>
+                                <option value="income">收入</option>
+                            </select>
+                            <select id="billMonthFilter" onchange="renderBills()">
+                                <!-- 动态生成 -->
+                            </select>
+                        </div>
+                        <div class="bill-list" id="billList">
+                            <!-- 动态生成 -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 统计分析 -->
+                <div class="accounting-tab-content" id="tab-accounting-stats">
+                    <div class="stats-tabs">
+                        <button class="stats-tab active" onclick="changeStatsPeriod('month')">本月</button>
+                        <button class="stats-tab" onclick="changeStatsPeriod('week')">本周</button>
+                        <button class="stats-tab" onclick="changeStatsPeriod('year')">本年</button>
+                    </div>
+                    <div class="card">
+                        <div class="card-title">🥧 支出分类占比</div>
+                        <div class="chart-container pie-chart">
+                            <canvas id="expensePieChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-title">📊 支出趋势</div>
+                        <div class="chart-container">
+                            <canvas id="expenseTrendChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-title">🏆 支出排行榜</div>
+                        <div class="expense-ranking" id="expenseRanking">
+                            <!-- 动态生成 -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 物品准备 -->
+            <section class="page" id="page-items">
+                <div class="page-header">
+                    <h1>物品准备</h1>
+                    <p class="subtitle">备产包与宝宝用品清单</p>
+                </div>
+                <div class="items-tabs">
+                    <button class="items-tab active" data-tab="mom">备产包</button>
+                    <button class="items-tab" data-tab="baby">宝宝用品</button>
+                </div>
+
+                <!-- 备产包 -->
+                <div class="items-tab-content active" id="tab-mom">
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">👩 产妇用品</div>
+                            <button class="btn-text" onclick="showAddItemModal('mom', 'momItems')">+ 添加</button>
+                        </div>
+                        <div class="item-list" id="momItems">
+                            <!-- 动态生成 -->
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">🏥 病房休养用品</div>
+                            <button class="btn-text" onclick="showAddItemModal('mom', 'wardItems')">+ 添加</button>
+                        </div>
+                        <div class="item-list" id="wardItems">
+                            <!-- 动态生成 -->
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">📋 证件&医疗资料</div>
+                            <button class="btn-text" onclick="showAddItemModal('mom', 'docItems')">+ 添加</button>
+                        </div>
+                        <div class="item-list" id="docItems">
+                            <!-- 动态生成 -->
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">🧳 杂物&可选物品</div>
+                            <button class="btn-text" onclick="showAddItemModal('mom', 'miscItems')">+ 添加</button>
+                        </div>
+                        <div class="item-list" id="miscItems">
+                            <!-- 动态生成 -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 宝宝用品 -->
+                <div class="items-tab-content" id="tab-baby">
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">👶 待产必备</div>
+                            <button class="btn-text" onclick="showAddItemModal('baby', 'babyEssential')">+ 添加</button>
+                        </div>
+                        <div class="item-list" id="babyEssential">
+                            <!-- 动态生成 -->
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">🍼 喂养专区</div>
+                            <button class="btn-text" onclick="showAddItemModal('baby', 'babyFeeding')">+ 添加</button>
+                        </div>
+                        <div class="item-list" id="babyFeeding">
+                            <!-- 动态生成 -->
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">🧴 肌肤护理</div>
+                            <button class="btn-text" onclick="showAddItemModal('baby', 'babyCare')">+ 添加</button>
+                        </div>
+                        <div class="item-list" id="babyCare">
+                            <!-- 动态生成 -->
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">👕 衣物&寝居</div>
+                            <button class="btn-text" onclick="showAddItemModal('baby', 'babyClothes')">+ 添加</button>
+                        </div>
+                        <div class="item-list" id="babyClothes">
+                            <!-- 动态生成 -->
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">🚗 出行用品</div>
+                            <button class="btn-text" onclick="showAddItemModal('baby', 'babyTravel')">+ 添加</button>
+                        </div>
+                        <div class="item-list" id="babyTravel">
+                            <!-- 动态生成 -->
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">💊 应急药品&护理</div>
+                            <button class="btn-text" onclick="showAddItemModal('baby', 'babyMedicine')">+ 添加</button>
+                        </div>
+                        <div class="item-list" id="babyMedicine">
+                            <!-- 动态生成 -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 备忘录 -->
+            <section class="page" id="page-memo">
+                <div class="page-header">
+                    <h1>备忘录</h1>
+                    <p class="subtitle">记录孕期重要事项</p>
+                </div>
+                <div class="memo-content">
+                    <button class="btn-primary btn-full" onclick="showAddMemoModal()">+ 新建备忘录</button>
+                    <div class="memo-list" id="memoList">
+                        <!-- 动态生成 -->
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- 模态框 -->
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 id="modalTitle">标题</h3>
+                <button class="modal-close" onclick="closeModal()">✕</button>
+            </div>
+            <div class="modal-body" id="modalBody">
+                <!-- 动态内容 -->
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
