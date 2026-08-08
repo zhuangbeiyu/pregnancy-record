@@ -1,0 +1,4016 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>孕期工作台</title>
+    <style>
+/* ===== 基础变量 - 莫兰迪绿黄色系 ===== */
+:root {
+    --primary: #8fb9a8;
+    --primary-light: #b8d4c8;
+    --primary-dark: #6a9a87;
+    --secondary: #e8d5b7;
+    --accent: #f2e6c2;
+    --accent-yellow: #e6d5a8;
+    --bg: #f5f0e8;
+    --bg-card: #ffffff;
+    --bg-sidebar: #f8f5f0;
+    --text-primary: #4a4a4a;
+    --text-secondary: #8a8a8a;
+    --text-light: #b0b0b0;
+    --border: #e8e0d5;
+    --shadow: rgba(0, 0, 0, 0.06);
+    --danger: #e8a8a8;
+    --success: #a8d5ba;
+    --warning: #e8d5a8;
+    --income: #7db89a;
+    --expense: #d4a5a5;
+    --radius: 16px;
+    --radius-sm: 10px;
+    --transition: all 0.3s ease;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+    background: var(--bg);
+    color: var(--text-primary);
+    line-height: 1.6;
+    overflow-x: hidden;
+    touch-action: manipulation;
+    -webkit-user-select: none;
+    user-select: none;
+}
+
+/* ===== 应用容器 ===== */
+.app-container {
+    display: flex;
+    min-height: 100vh;
+}
+
+/* ===== 侧边栏 ===== */
+.sidebar {
+    width: 80px;
+    background: var(--bg-sidebar);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 20px 0;
+    position: fixed;
+    left: 0;
+    top: 0;
+    height: 100vh;
+    z-index: 100;
+    transition: var(--transition);
+}
+
+.sidebar.collapsed {
+    width: 50px;
+}
+
+.sidebar-header {
+    text-align: center;
+    margin-bottom: 24px;
+}
+
+.logo {
+    font-size: 28px;
+    margin-bottom: 4px;
+}
+
+.logo-text {
+    font-size: 11px;
+    color: var(--text-secondary);
+    font-weight: 500;
+}
+
+.nav-list {
+    list-style: none;
+    width: 100%;
+    flex: 1;
+}
+
+.nav-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 12px 4px;
+    cursor: pointer;
+    transition: var(--transition);
+    border-radius: var(--radius-sm);
+    margin: 2px 8px;
+    position: relative;
+}
+
+.nav-item:hover {
+    background: var(--primary-light);
+}
+
+.nav-item.active {
+    background: var(--primary);
+    color: white;
+}
+
+.nav-item.active .nav-text {
+    color: white;
+}
+
+.nav-icon {
+    font-size: 22px;
+    line-height: 1;
+    margin-bottom: 4px;
+}
+
+.nav-text {
+    font-size: 10px;
+    color: var(--text-secondary);
+    white-space: nowrap;
+}
+
+.sidebar-bottom {
+    margin-top: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+}
+
+.sidebar-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-bottom: 4px;
+}
+
+.sidebar-action-btn {
+    background: none;
+    border: none;
+    font-size: 16px;
+    cursor: pointer;
+    padding: 6px;
+    border-radius: 6px;
+    transition: var(--transition);
+    opacity: 0.6;
+}
+
+.sidebar-action-btn:hover {
+    opacity: 1;
+    background: var(--primary-light);
+}
+
+.sidebar-toggle {
+    padding: 8px;
+    cursor: pointer;
+    color: var(--text-light);
+    font-size: 12px;
+    transition: var(--transition);
+}
+
+.sidebar-toggle:hover {
+    color: var(--primary-dark);
+}
+
+/* ===== 主内容区 ===== */
+.main-content {
+    flex: 1;
+    margin-left: 80px;
+    padding: 24px 32px;
+    max-width: calc(100% - 80px);
+    transition: var(--transition);
+}
+
+.sidebar.collapsed + .main-content {
+    margin-left: 50px;
+    max-width: calc(100% - 50px);
+}
+
+/* ===== 页面 ===== */
+.page {
+    display: none;
+    animation: fadeIn 0.3s ease;
+}
+
+.page.active {
+    display: block;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.page-header {
+    margin-bottom: 24px;
+}
+
+.page-header h1 {
+    font-size: 24px;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 4px;
+}
+
+.subtitle {
+    font-size: 13px;
+    color: var(--text-secondary);
+}
+
+/* ===== 卡片 ===== */
+.card {
+    background: var(--bg-card);
+    border-radius: var(--radius);
+    padding: 20px;
+    margin-bottom: 16px;
+    box-shadow: 0 2px 12px var(--shadow);
+    border: 1px solid var(--border);
+}
+
+.card-title {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+}
+
+.card-header .card-title {
+    margin-bottom: 0;
+}
+
+/* ===== 按钮 ===== */
+.btn-primary {
+    background: var(--primary);
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: var(--radius-sm);
+    font-size: 14px;
+    cursor: pointer;
+    transition: var(--transition);
+    font-weight: 500;
+}
+
+.btn-primary:hover {
+    background: var(--primary-dark);
+}
+
+.btn-secondary {
+    background: var(--secondary);
+    color: var(--text-primary);
+    border: none;
+    padding: 10px 20px;
+    border-radius: var(--radius-sm);
+    font-size: 14px;
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+.btn-secondary:hover {
+    background: var(--accent-yellow);
+}
+
+.btn-text {
+    background: transparent;
+    color: var(--primary-dark);
+    border: none;
+    font-size: 13px;
+    cursor: pointer;
+    padding: 4px 8px;
+    border-radius: 6px;
+    transition: var(--transition);
+}
+
+.btn-text:hover {
+    background: var(--primary-light);
+}
+
+.btn-full {
+    width: 100%;
+    margin-top: 12px;
+}
+
+.btn-expense {
+    background: var(--expense);
+    color: white;
+    border: none;
+    padding: 14px 28px;
+    border-radius: var(--radius-sm);
+    font-size: 15px;
+    cursor: pointer;
+    transition: var(--transition);
+    font-weight: 500;
+    flex: 1;
+}
+
+.btn-income {
+    background: var(--income);
+    color: white;
+    border: none;
+    padding: 14px 28px;
+    border-radius: var(--radius-sm);
+    font-size: 15px;
+    cursor: pointer;
+    transition: var(--transition);
+    font-weight: 500;
+    flex: 1;
+}
+
+/* ===== 首页 ===== */
+.pregnancy-week-card {
+    background: linear-gradient(135deg, var(--primary-light), var(--accent));
+    text-align: center;
+    padding: 28px;
+}
+
+.week-display {
+    margin-bottom: 16px;
+}
+
+.week-number {
+    font-size: 56px;
+    font-weight: 700;
+    color: var(--primary-dark);
+    line-height: 1;
+}
+
+.week-label {
+    font-size: 14px;
+    color: var(--text-secondary);
+    margin-top: 4px;
+}
+
+.pregnancy-info {
+    display: flex;
+    justify-content: center;
+    gap: 32px;
+    margin-bottom: 20px;
+}
+
+.info-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.info-label {
+    font-size: 12px;
+    color: var(--text-secondary);
+    margin-bottom: 4px;
+}
+
+.info-value {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.progress-bar {
+    width: 100%;
+    height: 8px;
+    background: rgba(255,255,255,0.5);
+    border-radius: 4px;
+    overflow: hidden;
+    margin-bottom: 8px;
+}
+
+.progress-fill {
+    height: 100%;
+    background: var(--primary);
+    border-radius: 4px;
+    transition: width 0.5s ease;
+}
+
+.progress-text {
+    font-size: 12px;
+    color: var(--text-secondary);
+}
+
+/* 今日概览 */
+.overview-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+}
+
+.overview-item {
+    background: var(--bg);
+    border-radius: var(--radius-sm);
+    padding: 16px;
+    text-align: center;
+}
+
+.overview-label {
+    font-size: 12px;
+    color: var(--text-secondary);
+    margin-bottom: 8px;
+}
+
+.overview-value {
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--primary-dark);
+    line-height: 1;
+}
+
+.overview-unit {
+    font-size: 12px;
+    color: var(--text-light);
+    margin-top: 4px;
+}
+
+/* 今日补剂 */
+.supplements-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.supplement-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 14px;
+    background: var(--bg);
+    border-radius: 20px;
+    font-size: 13px;
+    cursor: pointer;
+    transition: var(--transition);
+    border: 2px solid transparent;
+}
+
+.supplement-tag:hover {
+    background: var(--primary-light);
+}
+
+.supplement-tag.checked {
+    background: var(--success);
+    color: white;
+    border-color: var(--success);
+}
+
+.supplement-tag .check-icon {
+    font-size: 14px;
+}
+
+/* 孕期科普 */
+.tip-content {
+    background: var(--accent);
+    border-radius: var(--radius-sm);
+    padding: 16px;
+    font-size: 14px;
+    line-height: 1.8;
+    color: var(--text-primary);
+}
+
+.tip-week {
+    font-size: 12px;
+    color: var(--primary-dark);
+    font-weight: 600;
+    margin-bottom: 8px;
+}
+
+/* ===== 补剂页面 ===== */
+.calendar-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 4px;
+    text-align: center;
+}
+
+.calendar-header {
+    font-size: 11px;
+    color: var(--text-light);
+    padding: 8px 0;
+}
+
+.calendar-day {
+    aspect-ratio: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    font-size: 12px;
+    cursor: pointer;
+    transition: var(--transition);
+    position: relative;
+}
+
+.calendar-day:hover {
+    background: var(--primary-light);
+}
+
+.calendar-day.today {
+    background: var(--primary);
+    color: white;
+}
+
+.calendar-day.checked {
+    background: var(--success);
+    color: white;
+}
+
+.calendar-day .check-mark {
+    font-size: 10px;
+    position: absolute;
+    bottom: 2px;
+}
+
+.calendar-nav {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.calendar-nav button {
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 14px;
+    color: var(--text-secondary);
+    padding: 4px;
+}
+
+.supplement-items {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.supplement-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 16px;
+    background: var(--bg);
+    border-radius: var(--radius-sm);
+}
+
+.supplement-item-info {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.supplement-item-icon {
+    font-size: 24px;
+}
+
+.supplement-item-name {
+    font-weight: 500;
+    font-size: 14px;
+}
+
+.supplement-item-freq {
+    font-size: 12px;
+    color: var(--text-secondary);
+}
+
+.supplement-item-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.supplement-item-actions button {
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 16px;
+    color: var(--text-light);
+    padding: 4px;
+}
+
+.supplement-item-actions button:hover {
+    color: var(--danger);
+}
+
+/* ===== 体重页面 ===== */
+.weight-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+}
+
+.stat-item {
+    background: var(--bg);
+    border-radius: var(--radius-sm);
+    padding: 20px;
+    text-align: center;
+}
+
+.stat-label {
+    font-size: 12px;
+    color: var(--text-secondary);
+    margin-bottom: 8px;
+}
+
+.stat-value {
+    font-size: 32px;
+    font-weight: 700;
+    color: var(--primary-dark);
+    line-height: 1;
+}
+
+.stat-unit {
+    font-size: 12px;
+    color: var(--text-light);
+    margin-top: 4px;
+}
+
+.weight-input-form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.input-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+}
+
+.input-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.input-group label {
+    font-size: 13px;
+    color: var(--text-secondary);
+}
+
+.input-group input {
+    padding: 12px 16px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-size: 14px;
+    background: var(--bg);
+    transition: var(--transition);
+}
+
+.input-group input:focus {
+    outline: none;
+    border-color: var(--primary);
+    background: white;
+}
+
+.chart-container {
+    position: relative;
+    height: 250px;
+    margin: 16px 0;
+}
+
+.chart-container.pie-chart {
+    height: 200px;
+}
+
+.reference-range {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    color: var(--text-secondary);
+}
+
+.range-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    display: inline-block;
+}
+
+.weight-history {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.history-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 16px;
+    background: var(--bg);
+    border-radius: var(--radius-sm);
+    font-size: 14px;
+}
+
+.history-item-date {
+    color: var(--text-secondary);
+    font-size: 12px;
+}
+
+.history-item-data {
+    display: flex;
+    gap: 16px;
+}
+
+.history-item-note {
+    font-size: 12px;
+    color: var(--text-light);
+    margin-top: 4px;
+}
+
+.history-item-actions {
+    display: flex;
+    gap: 4px;
+    margin-left: 12px;
+}
+
+.history-item-actions button {
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 14px;
+    color: var(--text-light);
+    padding: 2px 6px;
+}
+
+.history-item-actions button:hover {
+    color: var(--primary-dark);
+}
+
+.weight-form-buttons {
+    display: flex;
+    gap: 12px;
+}
+
+.weight-form-buttons button {
+    flex: 1;
+}
+
+.movement-record-actions {
+    display: flex;
+    gap: 4px;
+}
+
+.movement-record-actions button {
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 14px;
+    color: var(--text-light);
+    padding: 2px 6px;
+}
+
+.movement-record-actions button:hover {
+    color: var(--danger);
+}
+
+/* ===== 胎心页面 ===== */
+.fetal-tabs, .items-tabs, .accounting-tabs, .stats-tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 20px;
+}
+
+.fetal-tab, .items-tab, .accounting-tab, .stats-tab {
+    padding: 10px 24px;
+    border: none;
+    background: var(--bg);
+    border-radius: var(--radius-sm);
+    font-size: 14px;
+    cursor: pointer;
+    transition: var(--transition);
+    color: var(--text-secondary);
+}
+
+.fetal-tab.active, .items-tab.active, .accounting-tab.active, .stats-tab.active {
+    background: var(--primary);
+    color: white;
+}
+
+.fetal-tab-content, .items-tab-content, .accounting-tab-content {
+    display: none;
+}
+
+.fetal-tab-content.active, .items-tab-content.active, .accounting-tab-content.active {
+    display: block;
+}
+
+/* 胎动 */
+.movement-card {
+    text-align: center;
+    padding: 32px;
+}
+
+.movement-timer {
+    margin-bottom: 20px;
+}
+
+.timer-display {
+    font-size: 48px;
+    font-weight: 700;
+    color: var(--primary-dark);
+    font-variant-numeric: tabular-nums;
+}
+
+.timer-label {
+    font-size: 13px;
+    color: var(--text-secondary);
+    margin-top: 4px;
+}
+
+.movement-stats {
+    margin-bottom: 24px;
+}
+
+.movement-stat-value {
+    font-size: 56px;
+    font-weight: 700;
+    color: var(--primary-dark);
+}
+
+.movement-stat-label {
+    font-size: 13px;
+    color: var(--text-secondary);
+}
+
+.movement-btn {
+    width: 160px;
+    height: 160px;
+    border-radius: 50%;
+    border: none;
+    background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+    color: white;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin: 0 auto 20px;
+    box-shadow: 0 4px 20px rgba(143, 185, 168, 0.4);
+    transition: var(--transition);
+}
+
+.movement-btn:hover {
+    transform: scale(1.05);
+}
+
+.movement-btn:active {
+    transform: scale(0.95);
+}
+
+.movement-btn .btn-icon {
+    font-size: 36px;
+}
+
+.movement-btn .btn-text {
+    font-size: 14px;
+    color: white;
+}
+
+.movement-records {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.movement-record {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 16px;
+    background: var(--bg);
+    border-radius: var(--radius-sm);
+    font-size: 14px;
+}
+
+/* 胎心监护 */
+.monitor-records {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.monitor-record {
+    background: var(--bg);
+    border-radius: var(--radius-sm);
+    padding: 16px;
+}
+
+.monitor-record-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+}
+
+.monitor-record-date {
+    font-weight: 600;
+    font-size: 14px;
+}
+
+.monitor-record-time {
+    font-size: 12px;
+    color: var(--text-secondary);
+}
+
+.monitor-record-details {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    font-size: 13px;
+}
+
+.monitor-record-detail {
+    display: flex;
+    justify-content: space-between;
+}
+
+.monitor-record-detail-label {
+    color: var(--text-secondary);
+}
+
+.monitor-record-detail-value {
+    font-weight: 500;
+}
+
+.monitor-record-note {
+    margin-top: 8px;
+    font-size: 13px;
+    color: var(--text-secondary);
+    padding-top: 8px;
+    border-top: 1px solid var(--border);
+}
+
+/* ===== 产检页面 ===== */
+.countdown-card {
+    background: linear-gradient(135deg, var(--primary-light), var(--accent));
+    text-align: center;
+    padding: 32px;
+}
+
+.countdown-icon {
+    font-size: 32px;
+    margin-bottom: 8px;
+}
+
+.countdown-label {
+    font-size: 14px;
+    color: var(--text-secondary);
+    margin-bottom: 8px;
+}
+
+.countdown-days {
+    font-size: 56px;
+    font-weight: 700;
+    color: var(--primary-dark);
+    line-height: 1;
+}
+
+.countdown-detail {
+    font-size: 14px;
+    color: var(--text-secondary);
+    margin-top: 8px;
+}
+
+.checkup-actions {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.checkup-actions button {
+    flex: 1;
+}
+
+.appointment-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.appointment-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px;
+    background: var(--bg);
+    border-radius: var(--radius-sm);
+}
+
+.appointment-item-left {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.appointment-item-date {
+    text-align: center;
+    min-width: 48px;
+}
+
+.appointment-item-date-day {
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--primary-dark);
+}
+
+.appointment-item-date-month {
+    font-size: 12px;
+    color: var(--text-secondary);
+}
+
+.appointment-item-info {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.appointment-item-hospital {
+    font-weight: 500;
+    font-size: 14px;
+}
+
+.appointment-item-project {
+    font-size: 13px;
+    color: var(--text-secondary);
+}
+
+.appointment-item-right {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 4px;
+}
+
+.appointment-item-countdown {
+    font-size: 13px;
+    color: var(--primary-dark);
+    background: var(--primary-light);
+    padding: 4px 10px;
+    border-radius: 12px;
+}
+
+.appointment-item-delete {
+    font-size: 12px;
+    color: var(--danger);
+    cursor: pointer;
+    background: none;
+    border: none;
+}
+
+.report-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.report-item {
+    background: var(--bg);
+    border-radius: var(--radius-sm);
+    padding: 16px;
+}
+
+.report-item-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+}
+
+.report-item-title {
+    font-weight: 600;
+    font-size: 14px;
+}
+
+.report-item-date {
+    font-size: 12px;
+    color: var(--text-secondary);
+}
+
+.report-item-bpd, .report-item-metrics {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid var(--border);
+}
+
+.report-metric {
+    text-align: center;
+}
+
+.report-metric-label {
+    font-size: 11px;
+    color: var(--text-secondary);
+}
+
+.report-metric-value {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--primary-dark);
+}
+
+.report-metric-ref {
+    font-size: 10px;
+    color: var(--text-light);
+    margin-top: 2px;
+}
+
+/* ===== 记账页面 ===== */
+.summary-cards {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    padding: 16px;
+}
+
+.summary-card {
+    background: var(--bg);
+    border-radius: var(--radius-sm);
+    padding: 16px;
+    text-align: center;
+}
+
+.summary-label {
+    font-size: 12px;
+    color: var(--text-secondary);
+    margin-bottom: 8px;
+}
+
+.summary-value {
+    font-size: 20px;
+    font-weight: 700;
+}
+
+.summary-value.income {
+    color: var(--income);
+}
+
+.summary-value.expense {
+    color: var(--expense);
+}
+
+.budget-info {
+    display: none;
+}
+
+.accounting-actions {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.category-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+}
+
+.category-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 16px 8px;
+    background: var(--bg);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+.category-item:hover {
+    background: var(--primary-light);
+}
+
+.category-icon {
+    font-size: 24px;
+}
+
+.category-name {
+    font-size: 12px;
+    color: var(--text-secondary);
+}
+
+.bill-filters {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.bill-filters select {
+    padding: 8px 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    background: var(--bg);
+}
+
+.bill-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.bill-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 16px;
+    background: var(--bg);
+    border-radius: var(--radius-sm);
+}
+
+.bill-item-left {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.bill-item-name {
+    font-weight: 500;
+    font-size: 14px;
+}
+
+.bill-item-meta {
+    font-size: 12px;
+    color: var(--text-secondary);
+}
+
+.bill-item-amount {
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.bill-item-amount.income {
+    color: var(--income);
+}
+
+.bill-item-amount.expense {
+    color: var(--expense);
+}
+
+.expense-ranking {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.ranking-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 12px;
+    background: var(--bg);
+    border-radius: var(--radius-sm);
+}
+
+.ranking-rank {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--secondary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.ranking-rank.top {
+    background: var(--accent-yellow);
+}
+
+.ranking-name {
+    flex: 1;
+    font-size: 14px;
+}
+
+.ranking-amount {
+    font-weight: 600;
+    color: var(--expense);
+}
+
+/* ===== 物品准备 ===== */
+.item-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.item-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+    background: var(--bg);
+    border-radius: var(--radius-sm);
+    transition: var(--transition);
+}
+
+.item-row:hover {
+    background: var(--primary-light);
+}
+
+.item-row.checked {
+    opacity: 0.6;
+}
+
+.item-row.checked .item-name {
+    text-decoration: line-through;
+}
+
+.item-checkbox {
+    width: 20px;
+    height: 20px;
+    border: 2px solid var(--primary);
+    border-radius: 50%;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: var(--transition);
+}
+
+.item-checkbox.checked {
+    background: var(--primary);
+    color: white;
+}
+
+.item-name {
+    flex: 1;
+    font-size: 14px;
+}
+
+.item-delete {
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 16px;
+    color: var(--text-light);
+    padding: 4px;
+}
+
+.item-delete:hover {
+    color: var(--danger);
+}
+
+/* ===== 备忘录 ===== */
+.memo-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 16px;
+}
+
+.memo-item {
+    background: var(--bg-card);
+    border-radius: var(--radius);
+    padding: 16px;
+    box-shadow: 0 2px 8px var(--shadow);
+    border: 1px solid var(--border);
+}
+
+.memo-item-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+}
+
+.memo-item-date {
+    font-size: 12px;
+    color: var(--text-secondary);
+}
+
+.memo-item-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.memo-item-actions button {
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 14px;
+    color: var(--text-light);
+    padding: 4px;
+}
+
+.memo-item-actions button:hover {
+    color: var(--primary-dark);
+}
+
+/* 分类管理 */
+.category-manager-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 16px;
+    max-height: 250px;
+    overflow-y: auto;
+}
+
+.category-manager-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px;
+    background: var(--bg);
+    border-radius: var(--radius-sm);
+}
+
+.category-manager-item input {
+    padding: 8px 12px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 13px;
+    background: white;
+}
+
+
+
+.memo-item-images {
+    display: flex;
+    gap: 8px;
+    margin-top: 12px;
+    flex-wrap: wrap;
+}
+
+.memo-item-images img {
+    width: 80px;
+    height: 80px;
+    object-fit: cover;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+/* ===== 模态框 ===== */
+.modal-overlay {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0,0,0,0.4);
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+}
+
+.modal-overlay.active {
+    display: flex;
+}
+
+.modal {
+    background: var(--bg-card);
+    border-radius: var(--radius);
+    width: 90%;
+    max-width: 500px;
+    max-height: 80vh;
+    overflow-y: auto;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.15);
+}
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px;
+    border-bottom: 1px solid var(--border);
+}
+
+.modal-header h3 {
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.modal-close {
+    background: none;
+    border: none;
+    font-size: 18px;
+    cursor: pointer;
+    color: var(--text-light);
+}
+
+.modal-body {
+    padding: 20px;
+}
+
+.modal-form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.modal-form .input-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.modal-form label {
+    font-size: 13px;
+    color: var(--text-secondary);
+}
+
+.modal-form input,
+.modal-form select,
+.modal-form textarea {
+    padding: 12px 16px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-size: 14px;
+    background: var(--bg);
+    transition: var(--transition);
+    font-family: inherit;
+}
+
+.modal-form textarea {
+    min-height: 100px;
+    resize: vertical;
+}
+
+.modal-form input:focus,
+.modal-form select:focus,
+.modal-form textarea:focus {
+    outline: none;
+    border-color: var(--primary);
+    background: white;
+}
+
+.modal-actions {
+    display: flex;
+    gap: 12px;
+    margin-top: 8px;
+}
+
+.modal-actions button {
+    flex: 1;
+}
+
+/* ===== 响应式 ===== */
+@media (max-width: 768px) {
+    .sidebar {
+        width: 60px;
+        padding: 16px 0;
+    }
+    
+    .main-content {
+        margin-left: 60px;
+        padding: 16px;
+        max-width: calc(100% - 60px);
+    }
+    
+    .nav-icon {
+        font-size: 20px;
+    }
+    
+    .nav-text {
+        font-size: 9px;
+    }
+    
+    .overview-grid,
+    .weight-stats,
+    .summary-cards {
+        grid-template-columns: repeat(3, 1fr);
+    }
+    
+    .category-grid {
+        grid-template-columns: repeat(4, 1fr);
+    }
+    
+    .pregnancy-info {
+        gap: 16px;
+    }
+    
+    .week-number {
+        font-size: 42px;
+    }
+    
+    .countdown-days {
+        font-size: 42px;
+    }
+    
+    .timer-display {
+        font-size: 36px;
+    }
+    
+    .movement-btn {
+        width: 140px;
+        height: 140px;
+    }
+}
+
+@media (max-width: 480px) {
+    .overview-grid,
+    .weight-stats,
+    .summary-cards {
+        grid-template-columns: 1fr;
+    }
+    
+    .input-row {
+        grid-template-columns: 1fr;
+    }
+    
+    .category-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    
+    .pregnancy-info {
+        flex-direction: column;
+        gap: 12px;
+    }
+    
+    .checkup-actions {
+        flex-direction: column;
+    }
+    
+    .accounting-actions {
+        flex-direction: column;
+    }
+}
+
+/* ===== 滚动条 ===== */
+::-webkit-scrollbar {
+    width: 6px;
+}
+
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--border);
+    border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--text-light);
+}
+
+</style>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="app-container">
+        <!-- 左侧导航栏 -->
+        <nav class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">🤰</div>
+                <div class="logo-text">孕期助手</div>
+            </div>
+            <ul class="nav-list" id="navList">
+                <li class="nav-item active" data-page="home">
+                    <span class="nav-icon">🏠</span>
+                    <span class="nav-text">首页</span>
+                </li>
+                <li class="nav-item" data-page="supplements">
+                    <span class="nav-icon">💊</span>
+                    <span class="nav-text">补剂</span>
+                </li>
+                <li class="nav-item" data-page="weight">
+                    <span class="nav-icon">⚖️</span>
+                    <span class="nav-text">体重</span>
+                </li>
+                <li class="nav-item" data-page="fetal">
+                    <span class="nav-icon">💓</span>
+                    <span class="nav-text">胎心</span>
+                </li>
+                <li class="nav-item" data-page="checkup">
+                    <span class="nav-icon">📅</span>
+                    <span class="nav-text">产检预约</span>
+                </li>
+                <li class="nav-item" data-page="reports">
+                    <span class="nav-icon">📋</span>
+                    <span class="nav-text">产检报告</span>
+                </li>
+                <li class="nav-item" data-page="accounting">
+                    <span class="nav-icon">💰</span>
+                    <span class="nav-text">记账</span>
+                </li>
+                <li class="nav-item" data-page="items">
+                    <span class="nav-icon">🎒</span>
+                    <span class="nav-text">物品准备</span>
+                </li>
+                <li class="nav-item" data-page="memo">
+                    <span class="nav-icon">📝</span>
+                    <span class="nav-text">备忘录</span>
+                </li>
+            </ul>
+            <div class="sidebar-bottom">
+                <div class="sidebar-actions">
+                    <button class="sidebar-action-btn" onclick="exportAllData()" title="导出备份">📤</button>
+                    <button class="sidebar-action-btn" onclick="document.getElementById('importFileInput').click()" title="导入恢复">📥</button>
+                </div>
+                <input type="file" id="importFileInput" accept=".json" style="display:none;" onchange="importAllData(event)">
+                <div class="sidebar-toggle" id="sidebarToggle">
+                    <span>◀</span>
+                </div>
+            </div>
+        </nav>
+
+        <!-- 主内容区 -->
+        <main class="main-content" id="mainContent">
+            <!-- 首页 -->
+            <section class="page active" id="page-home">
+                <div class="page-header">
+                    <h1>首页</h1>
+                    <p class="subtitle">记录美好孕期每一天</p>
+                </div>
+                <div class="home-content">
+                    <!-- 孕周卡片 -->
+                    <div class="card pregnancy-week-card">
+                        <div class="week-display">
+                            <div class="week-number" id="weekNumber">--</div>
+                            <div class="week-label">孕周</div>
+                        </div>
+                        <div class="pregnancy-info">
+                            <div class="info-item">
+                                <span class="info-label">末次月经</span>
+                                <span class="info-value" id="lmpDate">2026.3.13</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">预产期</span>
+                                <span class="info-value" id="dueDate">--</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">倒计时</span>
+                                <span class="info-value" id="countdown">--</span>
+                            </div>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="progressFill"></div>
+                        </div>
+                        <div class="progress-text" id="progressText">孕期进度 --%</div>
+                    </div>
+
+                    <!-- 今日概览 -->
+                    <div class="card overview-card">
+                        <div class="card-title">📋 今日概览</div>
+                        <div class="overview-grid">
+                            <div class="overview-item">
+                                <div class="overview-label">今日体重</div>
+                                <div class="overview-value" id="todayWeight">--</div>
+                                <div class="overview-unit">kg</div>
+                            </div>
+                            <div class="overview-item">
+                                <div class="overview-label">产检倒计时</div>
+                                <div class="overview-value" id="todayCheckup">--</div>
+                                <div class="overview-unit">天</div>
+                            </div>
+                            <div class="overview-item">
+                                <div class="overview-label">补剂打卡</div>
+                                <div class="overview-value" id="todaySupplements">0/0</div>
+                                <div class="overview-unit">已完成</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 今日补剂 -->
+                    <div class="card supplements-today-card">
+                        <div class="card-header">
+                            <div class="card-title">💊 今日补剂</div>
+                            <button class="btn-text" onclick="navigateTo('supplements')">管理</button>
+                        </div>
+                        <div class="supplements-list" id="homeSupplementsList">
+                            <!-- 动态生成 -->
+                        </div>
+                    </div>
+
+                    <!-- 孕期小科普 -->
+                    <div class="card tip-card">
+                        <div class="card-title">💡 孕期小科普</div>
+                        <div class="tip-content" id="dailyTip">
+                            <!-- 动态生成 -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 补剂 -->
+            <section class="page" id="page-supplements">
+                <div class="page-header">
+                    <h1>补剂管理</h1>
+                    <p class="subtitle">记录每日营养补充</p>
+                </div>
+                <div class="supplements-content">
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">📅 打卡日历</div>
+                            <div class="calendar-nav">
+                                <button onclick="changeSupplementMonth(-1)">◀</button>
+                                <span id="supplementMonthLabel">--</span>
+                                <button onclick="changeSupplementMonth(1)">▶</button>
+                            </div>
+                        </div>
+                        <div class="calendar-grid" id="supplementCalendar">
+                            <!-- 动态生成 -->
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">💊 我的补剂</div>
+                            <button class="btn-primary" onclick="showAddSupplementModal()">+ 添加补剂</button>
+                        </div>
+                        <div class="supplement-items" id="supplementItems">
+                            <!-- 动态生成 -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 体重 -->
+            <section class="page" id="page-weight">
+                <div class="page-header">
+                    <h1>体重与腹围</h1>
+                    <p class="subtitle">记录每次体重和腹围变化</p>
+                </div>
+                <div class="weight-content">
+                    <!-- 最新数据 -->
+                    <div class="card">
+                        <div class="card-title">📊 最新数据</div>
+                        <div class="weight-stats">
+                            <div class="stat-item">
+                                <div class="stat-label">当前体重</div>
+                                <div class="stat-value" id="currentWeight">--</div>
+                                <div class="stat-unit">kg</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-label">当前腹围</div>
+                                <div class="stat-value" id="currentWaist">--</div>
+                                <div class="stat-unit">cm</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-label">孕期增长</div>
+                                <div class="stat-value" id="weightGain">--</div>
+                                <div class="stat-unit">kg</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 直接记录 -->
+                    <div class="card">
+                        <div class="card-title">➕ 添加记录</div>
+                        <div class="weight-input-form">
+                            <div class="input-group">
+                                <label>记录日期</label>
+                                <input type="date" id="weightDate" value="">
+                            </div>
+                            <div class="input-row">
+                                <div class="input-group">
+                                    <label>体重 (kg)</label>
+                                    <input type="number" id="weightInput" step="0.1" placeholder="输入体重">
+                                </div>
+                                <div class="input-group">
+                                    <label>腹围 (cm)</label>
+                                    <input type="number" id="waistInput" step="0.1" placeholder="输入腹围">
+                                </div>
+                            </div>
+                            <div class="input-row">
+                                <div class="input-group">
+                                    <label>排便次数</label>
+                                    <input type="number" id="bowelInput" min="0" placeholder="0">
+                                </div>
+                            </div>
+                            <div class="input-group">
+                                <label>备注</label>
+                                <input type="text" id="weightNote" placeholder="记录当天水肿、饮食等情况">
+                            </div>
+                            <input type="hidden" id="weightEditId">
+                            <div class="weight-form-buttons">
+                                <button class="btn-primary" onclick="addWeightRecord()" id="weightSaveBtn">保存记录</button>
+                                <button class="btn-secondary" onclick="cancelWeightEdit()" id="weightCancelBtn" style="display:none;">取消编辑</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 趋势图 -->
+                    <div class="card">
+                        <div class="card-title">📈 趋势图</div>
+                        <div class="chart-container">
+                            <canvas id="weightChart"></canvas>
+                        </div>
+                        <div class="reference-range">
+                            <div class="range-item">
+                                <span class="range-dot" style="background:#a8d5ba"></span>
+                                <span>正常增长范围</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 历史记录 -->
+                    <div class="card">
+                        <div class="card-title">📋 历史记录</div>
+                        <div class="weight-history" id="weightHistory">
+                            <!-- 动态生成 -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 胎心 -->
+            <section class="page" id="page-fetal">
+                <div class="page-header">
+                    <h1>胎心监护</h1>
+                    <p class="subtitle">记录胎动与胎心数据</p>
+                </div>
+                <div class="fetal-tabs">
+                    <button class="fetal-tab active" data-tab="movement">胎动</button>
+                    <button class="fetal-tab" data-tab="monitor">胎心监护</button>
+                </div>
+                
+                <!-- 胎动 -->
+                <div class="fetal-tab-content active" id="tab-movement">
+                    <div class="card movement-card">
+                        <div class="movement-timer">
+                            <div class="timer-display" id="movementTimer">00:00</div>
+                            <div class="timer-label">计时中</div>
+                        </div>
+                        <div class="movement-stats">
+                            <div class="movement-stat">
+                                <div class="movement-stat-value" id="movementCount">0</div>
+                                <div class="movement-stat-label">胎动次数</div>
+                            </div>
+                        </div>
+                        <button class="movement-btn" id="movementBtn" onclick="recordMovement()">
+                            <span class="btn-icon">👶</span>
+                            <span class="btn-text">动一下 点一下</span>
+                        </button>
+                        <button class="btn-secondary btn-full" id="startTimerBtn" onclick="startMovementTimer()">开始60秒计时</button>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-title">📋 胎动历史记录</div>
+                        <div class="movement-records" id="movementRecords">
+                            <!-- 动态生成 -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 胎心监护 -->
+                <div class="fetal-tab-content" id="tab-monitor">
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">💓 胎心监护记录</div>
+                            <button class="btn-primary" onclick="showAddMonitorModal()">+ 添加记录</button>
+                        </div>
+                        <div class="monitor-records" id="monitorRecords">
+                            <!-- 动态生成 -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 产检预约 -->
+            <section class="page" id="page-checkup">
+                <div class="page-header">
+                    <h1>产检预约</h1>
+                    <p class="subtitle">产检倒计时与预约管理</p>
+                </div>
+                <div class="checkup-content">
+                    <!-- 产检倒计时 -->
+                    <div class="card countdown-card">
+                        <div class="countdown-icon">📅</div>
+                        <div class="countdown-label">下次产检倒计时</div>
+                        <div class="countdown-days" id="checkupCountdown">--</div>
+                        <div class="countdown-detail" id="checkupDetail">暂无预约</div>
+                    </div>
+
+                    <button class="btn-primary btn-full" onclick="showAddAppointmentModal()" style="margin-bottom:16px;">📅 添加预约</button>
+
+                    <!-- 产检预约 -->
+                    <div class="card">
+                        <div class="card-title">📅 产检预约</div>
+                        <div class="appointment-list" id="appointmentList">
+                            <!-- 动态生成 -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 产检报告 -->
+            <section class="page" id="page-reports">
+                <div class="page-header">
+                    <h1>产检报告</h1>
+                    <p class="subtitle">报告存档与指标对照</p>
+                </div>
+                <div class="reports-content">
+                    <button class="btn-primary btn-full" onclick="showAddReportModal()" style="margin-bottom:16px;">📋 记录产检报告</button>
+
+                    <!-- 报告存档 -->
+                    <div class="card">
+                        <div class="card-title">📋 产检报告存档</div>
+                        <div class="report-list" id="reportList">
+                            <!-- 动态生成 -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 记账 -->
+            <section class="page" id="page-accounting">
+                <div class="page-header">
+                    <h1>孕期记账</h1>
+                    <p class="subtitle">记录孕期每一笔开销</p>
+                </div>
+                <div class="accounting-tabs">
+                    <button class="accounting-tab active" data-tab="accounting-home">首页</button>
+                    <button class="accounting-tab" data-tab="accounting-bills">全部账单</button>
+                    <button class="accounting-tab" data-tab="accounting-stats">统计分析</button>
+                </div>
+
+                <!-- 记账首页 -->
+                <div class="accounting-tab-content active" id="tab-accounting-home">
+                    <!-- 数据卡片 -->
+                    <div class="card summary-cards">
+                        <div class="summary-card">
+                            <div class="summary-label">本月结余</div>
+                            <div class="summary-value" id="monthBalance">¥0.00</div>
+                        </div>
+                        <div class="summary-card">
+                            <div class="summary-label">本月收入</div>
+                            <div class="summary-value income" id="monthIncome">¥0.00</div>
+                        </div>
+                        <div class="summary-card">
+                            <div class="summary-label">本月支出</div>
+                            <div class="summary-value expense" id="monthExpense">¥0.00</div>
+                        </div>
+                    </div>
+
+                    <!-- 操作按钮 -->
+                    <div class="accounting-actions">
+                        <button class="btn-expense" onclick="showTransactionModal('expense')">记支出</button>
+                        <button class="btn-income" onclick="showTransactionModal('income')">记收入</button>
+                    </div>
+
+                    <!-- 快捷分类 -->
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">🏷️ 快捷分类</div>
+                            <button class="btn-text" onclick="showCategoryManagerModal()">管理</button>
+                        </div>
+                        <div class="category-grid" id="categoryGrid">
+                            <!-- 动态生成 -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 全部账单 -->
+                <div class="accounting-tab-content" id="tab-accounting-bills">
+                    <div class="card">
+                        <div class="bill-filters">
+                            <select id="billTypeFilter" onchange="renderBills()">
+                                <option value="all">全部</option>
+                                <option value="expense">支出</option>
+                                <option value="income">收入</option>
+                            </select>
+                            <select id="billMonthFilter" onchange="renderBills()">
+                                <!-- 动态生成 -->
+                            </select>
+                        </div>
+                        <div class="bill-list" id="billList">
+                            <!-- 动态生成 -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 统计分析 -->
+                <div class="accounting-tab-content" id="tab-accounting-stats">
+                    <div class="stats-tabs">
+                        <button class="stats-tab active" onclick="changeStatsPeriod('month')">本月</button>
+                        <button class="stats-tab" onclick="changeStatsPeriod('week')">本周</button>
+                        <button class="stats-tab" onclick="changeStatsPeriod('year')">本年</button>
+                    </div>
+                    <div class="card">
+                        <div class="card-title">🥧 支出分类占比</div>
+                        <div class="chart-container pie-chart">
+                            <canvas id="expensePieChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-title">📊 支出趋势</div>
+                        <div class="chart-container">
+                            <canvas id="expenseTrendChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-title">🏆 支出排行榜</div>
+                        <div class="expense-ranking" id="expenseRanking">
+                            <!-- 动态生成 -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 物品准备 -->
+            <section class="page" id="page-items">
+                <div class="page-header">
+                    <h1>物品准备</h1>
+                    <p class="subtitle">备产包与宝宝用品清单</p>
+                </div>
+                <div class="items-tabs">
+                    <button class="items-tab active" data-tab="mom">备产包</button>
+                    <button class="items-tab" data-tab="baby">宝宝用品</button>
+                </div>
+
+                <!-- 备产包 -->
+                <div class="items-tab-content active" id="tab-mom">
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">👩 产妇用品</div>
+                            <button class="btn-text" onclick="showAddItemModal('mom', 'momItems')">+ 添加</button>
+                        </div>
+                        <div class="item-list" id="momItems">
+                            <!-- 动态生成 -->
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">🏥 病房休养用品</div>
+                            <button class="btn-text" onclick="showAddItemModal('mom', 'wardItems')">+ 添加</button>
+                        </div>
+                        <div class="item-list" id="wardItems">
+                            <!-- 动态生成 -->
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">📋 证件&医疗资料</div>
+                            <button class="btn-text" onclick="showAddItemModal('mom', 'docItems')">+ 添加</button>
+                        </div>
+                        <div class="item-list" id="docItems">
+                            <!-- 动态生成 -->
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">🧳 杂物&可选物品</div>
+                            <button class="btn-text" onclick="showAddItemModal('mom', 'miscItems')">+ 添加</button>
+                        </div>
+                        <div class="item-list" id="miscItems">
+                            <!-- 动态生成 -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 宝宝用品 -->
+                <div class="items-tab-content" id="tab-baby">
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">👶 待产必备</div>
+                            <button class="btn-text" onclick="showAddItemModal('baby', 'babyEssential')">+ 添加</button>
+                        </div>
+                        <div class="item-list" id="babyEssential">
+                            <!-- 动态生成 -->
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">🍼 喂养专区</div>
+                            <button class="btn-text" onclick="showAddItemModal('baby', 'babyFeeding')">+ 添加</button>
+                        </div>
+                        <div class="item-list" id="babyFeeding">
+                            <!-- 动态生成 -->
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">🧴 肌肤护理</div>
+                            <button class="btn-text" onclick="showAddItemModal('baby', 'babyCare')">+ 添加</button>
+                        </div>
+                        <div class="item-list" id="babyCare">
+                            <!-- 动态生成 -->
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">👕 衣物&寝居</div>
+                            <button class="btn-text" onclick="showAddItemModal('baby', 'babyClothes')">+ 添加</button>
+                        </div>
+                        <div class="item-list" id="babyClothes">
+                            <!-- 动态生成 -->
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">🚗 出行用品</div>
+                            <button class="btn-text" onclick="showAddItemModal('baby', 'babyTravel')">+ 添加</button>
+                        </div>
+                        <div class="item-list" id="babyTravel">
+                            <!-- 动态生成 -->
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">💊 应急药品&护理</div>
+                            <button class="btn-text" onclick="showAddItemModal('baby', 'babyMedicine')">+ 添加</button>
+                        </div>
+                        <div class="item-list" id="babyMedicine">
+                            <!-- 动态生成 -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 备忘录 -->
+            <section class="page" id="page-memo">
+                <div class="page-header">
+                    <h1>备忘录</h1>
+                    <p class="subtitle">记录孕期重要事项</p>
+                </div>
+                <div class="memo-content">
+                    <button class="btn-primary btn-full" onclick="showAddMemoModal()">+ 新建备忘录</button>
+                    <div class="memo-list" id="memoList">
+                        <!-- 动态生成 -->
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- 模态框 -->
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 id="modalTitle">标题</h3>
+                <button class="modal-close" onclick="closeModal()">✕</button>
+            </div>
+            <div class="modal-body" id="modalBody">
+                <!-- 动态内容 -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+// ===== 数据存储 =====
+const Storage = {
+    get(key, defaultValue = null) {
+        try {
+            const data = localStorage.getItem(key);
+            return data ? JSON.parse(data) : defaultValue;
+        } catch {
+            return defaultValue;
+        }
+    },
+    set(key, value) {
+        localStorage.setItem(key, JSON.stringify(value));
+        // 记录最后修改时间
+        localStorage.setItem('_lastModified', new Date().toISOString());
+    },
+    getAll() {
+        const result = {};
+        for (let i = 0; i < localStorage.length; i++) {
+            const key = localStorage.key(i);
+            try { result[key] = JSON.parse(localStorage.getItem(key)); } catch { result[key] = localStorage.getItem(key); }
+        }
+        return result;
+    },
+    getSize() {
+        let total = 0;
+        for (let i = 0; i < localStorage.length; i++) {
+            total += localStorage.getItem(localStorage.key(i)).length;
+        }
+        return (total / 1024).toFixed(1) + ' KB';
+    }
+};
+
+// ===== 初始化数据 =====
+const DEFAULT_DATA = {
+    lmpDate: '2026-03-13',
+    prePregnancyWeight: 50,
+    supplements: [
+        { id: 1, name: '爱乐维', icon: '💊', frequency: '每日1次', checked: false },
+        { id: 2, name: '铁剂', icon: '💊', frequency: '每日2次', checked: false },
+        { id: 3, name: '液体钙', icon: '💊', frequency: '每日2次', checked: false },
+        { id: 4, name: '燕窝', icon: '🥣', frequency: '隔日1次', checked: false },
+        { id: 5, name: '乳果糖', icon: '💊', frequency: '按需', checked: false }
+    ],
+    supplementRecords: {},
+    weightRecords: [],
+    movementRecords: [],
+    monitorRecords: [],
+    appointments: [],
+    reports: [],
+    transactions: [],
+    budget: 5000,
+    customCategories: [
+        { name: '产检医疗', icon: '🏥' },
+        { name: '孕期滋补', icon: '💊' },
+        { name: '母婴采购', icon: '🍼' },
+        { name: '餐饮', icon: '🍜' },
+        { name: '交通', icon: '🚗' },
+        { name: '生活用品', icon: '🧴' },
+        { name: '待产物资', icon: '🎒' },
+        { name: '其他', icon: '📦' }
+    ],
+    items: {
+        mom: {
+            momItems: [
+                { name: '产褥垫（大号）', checked: false, status: '待选购' },
+                { name: '一次性无菌内裤', checked: false, status: '待选购' },
+                { name: '产妇卫生巾（计量型、长款、日用）', checked: false, status: '待选购' },
+                { name: '吸管杯（弯头，卧床喝水）', checked: false, status: '待选购' },
+                { name: '纸巾、棉柔巾', checked: false, status: '待选购' },
+                { name: '补充能量零食（巧克力、无糖能量棒）', checked: false, status: '待选购' }
+            ],
+            wardItems: [
+                { name: '一次性马桶垫', checked: false, status: '待选购' },
+                { name: '会阴冲洗器', checked: false, status: '待选购' },
+                { name: '哺乳内衣、宽松家居服', checked: false, status: '待选购' },
+                { name: '袜子、防滑包跟拖鞋', checked: false, status: '待选购' },
+                { name: '毛巾、洗漱套装（牙刷牙膏、护肤品）', checked: false, status: '待选购' },
+                { name: '冷敷贴/会阴冰袋', checked: false, status: '待选购' },
+                { name: '收腹带（顺产/剖腹产区分备注）', checked: false, status: '待选购' },
+                { name: '乳头膏', checked: false, status: '待选购' }
+            ],
+            docItems: [
+                { name: '身份证、医保卡', checked: false, status: '待选购' },
+                { name: '产检全套B超单、化验单', checked: false, status: '待选购' },
+                { name: '准生证/生育相关资料', checked: false, status: '待选购' },
+                { name: '银行卡、现金', checked: false, status: '待选购' }
+            ],
+            miscItems: [
+                { name: '充电器、充电宝', checked: false, status: '待选购' },
+                { name: '垃圾袋', checked: false, status: '待选购' },
+                { name: '衣架', checked: false, status: '待选购' },
+                { name: '保温杯', checked: false, status: '待选购' },
+                { name: '眼罩、耳塞（病房休息）', checked: false, status: '待选购' }
+            ]
+        },
+        baby: {
+            babyEssential: [
+                { name: 'NB码新生儿纸尿裤', checked: false, status: '待选购', stock: 0 },
+                { name: '新生儿包单/襁褓巾', checked: false, status: '待选购' },
+                { name: '纯棉连体衣（52码）', checked: false, status: '待选购' },
+                { name: '婴儿胎帽、小袜子', checked: false, status: '待选购' },
+                { name: '棉柔巾、云柔巾', checked: false, status: '待选购', stock: 0 },
+                { name: '纱布小方巾（擦嘴、清洁）', checked: false, status: '待选购' }
+            ],
+            babyFeeding: [
+                { name: '新生儿奶瓶（160ml）', checked: false, status: '待选购' },
+                { name: '备用奶嘴', checked: false, status: '待选购' },
+                { name: '奶瓶刷、奶瓶清洗剂', checked: false, status: '待选购' },
+                { name: '奶瓶消毒器/消毒锅', checked: false, status: '待选购' },
+                { name: '恒温热水壶', checked: false, status: '待选购' },
+                { name: '储奶袋、吸奶器（母乳备选）', checked: false, status: '待选购' },
+                { name: '婴儿口水巾、围兜', checked: false, status: '待选购' }
+            ],
+            babyCare: [
+                { name: '护臀膏（预防红屁屁）', checked: false, status: '待选购' },
+                { name: '婴儿润肤乳', checked: false, status: '待选购' },
+                { name: '婴儿沐浴露、洗发水（二合一可选）', checked: false, status: '待选购' },
+                { name: '婴儿棉签、碘伏（肚脐护理）', checked: false, status: '待选购' },
+                { name: '婴儿指甲剪', checked: false, status: '待选购' },
+                { name: '抚触油', checked: false, status: '待选购' }
+            ],
+            babyClothes: [
+                { name: '多尺码新生儿衣服（52/59码分体、连体衣）', checked: false, status: '待选购' },
+                { name: '隔尿垫（大号、小号）', checked: false, status: '待选购' },
+                { name: '婴儿床单、小被子', checked: false, status: '待选购' },
+                { name: '婴儿枕头（小月龄可备注不强制）', checked: false, status: '待选购' },
+                { name: '床中床（备选）', checked: false, status: '待选购' }
+            ],
+            babyTravel: [
+                { name: '婴儿推车', checked: false, status: '待选购' },
+                { name: '安全提篮/儿童安全座椅', checked: false, status: '待选购' },
+                { name: '外出收纳包', checked: false, status: '待选购' },
+                { name: '防晒帽、薄包被', checked: false, status: '待选购' }
+            ],
+            babyMedicine: [
+                { name: '益生菌（备选）', checked: false, status: '待选购' },
+                { name: '生理盐水喷鼻剂', checked: false, status: '待选购' },
+                { name: '湿疹软膏（医生指导下使用）', checked: false, status: '待选购' }
+            ]
+        }
+    },
+    memos: []
+};
+
+// 孕期科普数据
+const PREGNANCY_TIPS = {
+    1: { title: '孕早期注意事项', content: '孕早期是胎儿器官发育的关键期，注意补充叶酸，避免接触有害物质，保持心情愉快。' },
+    2: { title: '营养补充', content: '继续补充叶酸，可适量增加蛋白质摄入，多吃新鲜蔬果，避免生冷食物。' },
+    3: { title: '缓解孕吐', content: '少量多餐，避免空腹，可尝试姜茶、苏打饼干缓解孕吐症状。' },
+    4: { title: '第一次产检', content: '孕4周左右可进行第一次产检，确认宫内妊娠，建立孕期档案。' },
+    5: { title: '胎心出现', content: '孕5-6周可通过B超看到胎心搏动，这是胎儿健康的重要标志。' },
+    6: { title: '避免劳累', content: '孕早期容易疲劳，保证充足睡眠，避免剧烈运动和重体力劳动。' },
+    7: { title: '情绪管理', content: '激素变化可能导致情绪波动，多与家人沟通，保持积极心态。' },
+    8: { title: 'NT检查', content: '孕11-13周进行NT检查，筛查胎儿染色体异常风险。' },
+    9: { title: '孕中期开始', content: '孕中期是相对舒适的阶段，可以开始适度运动，如孕妇瑜伽。' },
+    10: { title: '唐氏筛查', content: '孕15-20周进行唐氏筛查，评估胎儿患唐氏综合征的风险。' },
+    11: { title: '胎动初感', content: '孕18-20周开始感受到胎动，初产妇可能稍晚一些。' },
+    12: { title: '大排畸检查', content: '孕20-24周进行大排畸B超，全面检查胎儿发育情况。' },
+    13: { title: '血糖筛查', content: '孕24-28周进行糖耐量测试，筛查妊娠糖尿病。' },
+    14: { title: '胎动计数', content: '孕28周开始每天数胎动，早中晚各1小时，正常每小时3-5次。' },
+    15: { title: '胎位检查', content: '孕30周左右检查胎位，如胎位不正可在医生指导下调整。' },
+    16: { title: '胎心监护', content: '孕32周开始定期胎心监护，评估胎儿宫内状况。' },
+    17: { title: '分娩准备', content: '孕36周后开始准备待产包，了解分娩信号和产程。' },
+    18: { title: '足月妊娠', content: '孕37周胎儿足月，随时可能分娩，密切关注身体变化。' },
+    19: { title: '临产信号', content: '见红、破水、规律宫缩是临产三大信号，出现需及时就医。' },
+    20: { title: '迎接宝宝', content: '保持放松心态，相信自己和宝宝，期待新生命的到来！' }
+};
+
+// B超标准值参考（按孕周）
+const BPD_STANDARD = { 12: 2.0, 16: 3.5, 20: 4.8, 24: 6.0, 28: 7.2, 32: 8.0, 36: 8.8, 40: 9.5 };
+const AC_STANDARD = { 12: 6.5, 16: 10.5, 20: 14.5, 24: 20.0, 28: 24.0, 32: 28.0, 36: 31.0, 40: 34.0 };
+const FL_STANDARD = { 12: 0.7, 16: 2.0, 20: 3.2, 24: 4.3, 28: 5.4, 32: 6.2, 36: 6.9, 40: 7.6 };
+
+// ===== 状态管理 =====
+let currentPage = 'home';
+let supplementCalendarMonth = new Date();
+let movementTimerInterval = null;
+let movementTimerSeconds = 0;
+let currentMovementCount = 0;
+let weightChart = null;
+let expensePieChart = null;
+let expenseTrendChart = null;
+let statsPeriod = 'month';
+
+// ===== 初始化 =====
+function init() {
+    // 初始化数据
+    Object.keys(DEFAULT_DATA).forEach(key => {
+        if (Storage.get(key) === null) {
+            Storage.set(key, DEFAULT_DATA[key]);
+        }
+    });
+
+    // 绑定导航事件
+    document.querySelectorAll('.nav-item').forEach(item => {
+        item.addEventListener('click', () => {
+            const page = item.dataset.page;
+            navigateTo(page);
+        });
+    });
+
+    // 侧边栏折叠
+    document.getElementById('sidebarToggle').addEventListener('click', () => {
+        document.getElementById('sidebar').classList.toggle('collapsed');
+    });
+
+    // 标签页切换
+    setupTabs('.fetal-tab', '.fetal-tab-content');
+    setupTabs('.items-tab', '.items-tab-content');
+    setupTabs('.accounting-tab', '.accounting-tab-content');
+
+    // 渲染首页
+    renderHome();
+    renderSupplements();
+    renderWeight();
+    renderFetal();
+    renderCheckup();
+    renderAccounting();
+    renderItems();
+    renderMemos();
+}
+
+function setupTabs(tabSelector, contentSelector) {
+    document.querySelectorAll(tabSelector).forEach(tab => {
+        tab.addEventListener('click', () => {
+            const tabName = tab.dataset.tab;
+            document.querySelectorAll(tabSelector).forEach(t => t.classList.remove('active'));
+            document.querySelectorAll(contentSelector).forEach(c => c.classList.remove('active'));
+            tab.classList.add('active');
+            document.getElementById(`tab-${tabName}`).classList.add('active');
+        });
+    });
+}
+
+// ===== 导航 =====
+function navigateTo(page) {
+    currentPage = page;
+    document.querySelectorAll('.nav-item').forEach(item => {
+        item.classList.toggle('active', item.dataset.page === page);
+    });
+    document.querySelectorAll('.page').forEach(p => {
+        p.classList.toggle('active', p.id === `page-${page}`);
+    });
+
+    // 重新渲染对应页面
+    switch(page) {
+        case 'home': renderHome(); break;
+        case 'supplements': renderSupplements(); break;
+        case 'weight': renderWeight(); break;
+        case 'fetal': renderFetal(); break;
+        case 'checkup': renderCheckup(); break;
+        case 'reports': renderReports(); break;
+        case 'accounting': renderAccounting(); break;
+        case 'items': renderItems(); break;
+        case 'memo': renderMemos(); break;
+    }
+}
+
+// ===== 首页 =====
+function renderHome() {
+    const lmp = new Date(Storage.get('lmpDate', DEFAULT_DATA.lmpDate));
+    const today = new Date();
+    const diffDays = Math.floor((today - lmp) / (1000 * 60 * 60 * 24));
+    const week = Math.floor(diffDays / 7);
+    const day = diffDays % 7;
+    const dueDate = new Date(lmp);
+    dueDate.setDate(dueDate.getDate() + 280);
+    const daysToDue = Math.floor((dueDate - today) / (1000 * 60 * 60 * 24));
+    const progress = Math.min(100, Math.max(0, (diffDays / 280) * 100));
+
+    document.getElementById('weekNumber').textContent = week > 0 ? week : 1;
+    document.getElementById('lmpDate').textContent = lmp.toLocaleDateString('zh-CN');
+    document.getElementById('dueDate').textContent = dueDate.toLocaleDateString('zh-CN');
+    document.getElementById('countdown').textContent = daysToDue > 0 ? `还有${daysToDue}天` : '已到达预产期';
+    document.getElementById('progressFill').style.width = `${progress}%`;
+    document.getElementById('progressText').textContent = `孕期进度 ${progress.toFixed(1)}%`;
+
+    // 今日概览
+    const weightRecords = Storage.get('weightRecords', []);
+    const todayWeight = weightRecords.find(r => isSameDay(new Date(r.date), today));
+    document.getElementById('todayWeight').textContent = todayWeight ? todayWeight.weight : '--';
+
+    // 今日概览 - 改为产检倒计时
+    const appointments = Storage.get('appointments', []);
+    const upcoming = appointments
+        .filter(a => new Date(a.date) >= today)
+        .sort((a, b) => new Date(a.date) - new Date(b.date))[0];
+    if (upcoming) {
+        const daysToCheckup = Math.floor((new Date(upcoming.date) - today) / (1000 * 60 * 60 * 24));
+        document.getElementById('todayCheckup').textContent = daysToCheckup;
+    } else {
+        document.getElementById('todayCheckup').textContent = '--';
+    }
+
+    // 补剂打卡
+    const supplements = Storage.get('supplements', DEFAULT_DATA.supplements);
+    const todayStr = formatDate(today);
+    const records = Storage.get('supplementRecords', {});
+    const todayRecords = records[todayStr] || {};
+    const checkedCount = supplements.filter(s => todayRecords[s.id]).length;
+    document.getElementById('todaySupplements').textContent = `${checkedCount}/${supplements.length}`;
+
+    // 今日补剂列表
+    const homeSupplementsList = document.getElementById('homeSupplementsList');
+    homeSupplementsList.innerHTML = supplements.map(s => {
+        const isChecked = todayRecords[s.id];
+        return `<div class="supplement-tag ${isChecked ? 'checked' : ''}" onclick="toggleSupplement(${s.id})">
+            <span class="check-icon">${isChecked ? '✓' : s.icon}</span>
+            <span>${s.name}</span>
+        </div>`;
+    }).join('');
+
+    // 孕期科普
+    const tip = PREGNANCY_TIPS[Math.min(20, Math.max(1, Math.ceil(week / 2)))] || PREGNANCY_TIPS[1];
+    document.getElementById('dailyTip').innerHTML = `
+        <div class="tip-week">孕${week}周${day}天 · ${tip.title}</div>
+        <div>${tip.content}</div>
+    `;
+}
+
+function toggleSupplement(id) {
+    const today = formatDate(new Date());
+    const records = Storage.get('supplementRecords', {});
+    if (!records[today]) records[today] = {};
+    records[today][id] = !records[today][id];
+    Storage.set('supplementRecords', records);
+    renderHome();
+}
+
+// ===== 补剂 =====
+function renderSupplements() {
+    const supplements = Storage.get('supplements', DEFAULT_DATA.supplements);
+    const supplementItems = document.getElementById('supplementItems');
+    supplementItems.innerHTML = supplements.map(s => `
+        <div class="supplement-item">
+            <div class="supplement-item-info">
+                <span class="supplement-item-icon">${s.icon}</span>
+                <div>
+                    <div class="supplement-item-name">${s.name}</div>
+                    <div class="supplement-item-freq">${s.frequency}</div>
+                </div>
+            </div>
+            <div class="supplement-item-actions">
+                <button onclick="deleteSupplement(${s.id})">🗑️</button>
+            </div>
+        </div>
+    `).join('');
+
+    renderSupplementCalendar();
+}
+
+function renderSupplementCalendar() {
+    const year = supplementCalendarMonth.getFullYear();
+    const month = supplementCalendarMonth.getMonth();
+    document.getElementById('supplementMonthLabel').textContent = `${year}年${month + 1}月`;
+
+    const firstDay = new Date(year, month, 1).getDay();
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
+    const records = Storage.get('supplementRecords', {});
+    const supplements = Storage.get('supplements', DEFAULT_DATA.supplements);
+
+    let html = '<div class="calendar-header">日</div><div class="calendar-header">一</div><div class="calendar-header">二</div><div class="calendar-header">三</div><div class="calendar-header">四</div><div class="calendar-header">五</div><div class="calendar-header">六</div>';
+
+    for (let i = 0; i < firstDay; i++) {
+        html += '<div></div>';
+    }
+
+    const today = new Date();
+    for (let d = 1; d <= daysInMonth; d++) {
+        const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        const dayRecords = records[dateStr] || {};
+        const checkedCount = supplements.filter(s => dayRecords[s.id]).length;
+        const isToday = isSameDay(new Date(dateStr), today);
+        const allChecked = checkedCount === supplements.length && supplements.length > 0;
+
+        html += `<div class="calendar-day ${isToday ? 'today' : ''} ${allChecked ? 'checked' : ''}">
+            ${d}
+            ${checkedCount > 0 ? `<span class="check-mark">${checkedCount}</span>` : ''}
+        </div>`;
+    }
+
+    document.getElementById('supplementCalendar').innerHTML = html;
+}
+
+function changeSupplementMonth(delta) {
+    supplementCalendarMonth.setMonth(supplementCalendarMonth.getMonth() + delta);
+    renderSupplementCalendar();
+}
+
+function showAddSupplementModal() {
+    showModal('添加补剂', `
+        <div class="modal-form">
+            <div class="input-group">
+                <label>补剂名称</label>
+                <input type="text" id="newSupplementName" placeholder="例如：DHA">
+            </div>
+            <div class="input-group">
+                <label>服用频次</label>
+                <input type="text" id="newSupplementFreq" placeholder="例如：每日1次">
+            </div>
+            <div class="modal-actions">
+                <button class="btn-secondary" onclick="closeModal()">取消</button>
+                <button class="btn-primary" onclick="addSupplement()">添加</button>
+            </div>
+        </div>
+    `);
+}
+
+function addSupplement() {
+    const name = document.getElementById('newSupplementName').value.trim();
+    const freq = document.getElementById('newSupplementFreq').value.trim();
+    if (!name) return;
+
+    const supplements = Storage.get('supplements', DEFAULT_DATA.supplements);
+    supplements.push({
+        id: Date.now(),
+        name,
+        icon: '💊',
+        frequency: freq || '每日1次',
+        checked: false
+    });
+    Storage.set('supplements', supplements);
+    closeModal();
+    renderSupplements();
+}
+
+function deleteSupplement(id) {
+    if (!confirm('确定删除这个补剂吗？')) return;
+    const supplements = Storage.get('supplements', DEFAULT_DATA.supplements).filter(s => s.id !== id);
+    Storage.set('supplements', supplements);
+    renderSupplements();
+}
+
+// ===== 体重 =====
+function renderWeight() {
+    const records = Storage.get('weightRecords', []);
+    const preWeight = Storage.get('prePregnancyWeight', DEFAULT_DATA.prePregnancyWeight);
+
+    // 设置默认日期为今天
+    const dateInput = document.getElementById('weightDate');
+    if (dateInput && !dateInput.value) {
+        dateInput.value = formatDate(new Date());
+    }
+
+    if (records.length > 0) {
+        const sorted = [...records].sort((a, b) => new Date(b.date) - new Date(a.date));
+        const latest = sorted[0];
+        document.getElementById('currentWeight').textContent = latest.weight;
+        document.getElementById('currentWaist').textContent = latest.waist || '--';
+        document.getElementById('weightGain').textContent = `+${(latest.weight - preWeight).toFixed(1)}`;
+    } else {
+        document.getElementById('currentWeight').textContent = '--';
+        document.getElementById('currentWaist').textContent = '--';
+        document.getElementById('weightGain').textContent = '--';
+    }
+
+    // 历史记录 - 支持编辑和删除
+    const historyEl = document.getElementById('weightHistory');
+    const sortedRecords = [...records].sort((a, b) => new Date(b.date) - new Date(a.date));
+    historyEl.innerHTML = sortedRecords.map((r, i) => {
+        const origIndex = records.indexOf(r);
+        return `
+        <div class="history-item">
+            <div>
+                <div class="history-item-date">${formatDate(new Date(r.date))}</div>
+                ${r.note ? `<div class="history-item-note">${r.note}</div>` : ''}
+            </div>
+            <div style="display:flex;align-items:center;gap:12px;">
+                <div class="history-item-data">
+                    <span>体重 ${r.weight}kg</span>
+                    ${r.waist ? `<span>腹围 ${r.waist}cm</span>` : ''}
+                    <span>排便 ${r.bowel || 0}次</span>
+                </div>
+                <div class="history-item-actions">
+                    <button onclick="editWeightRecord(${origIndex})" title="编辑">✏️</button>
+                    <button onclick="deleteWeightRecord(${origIndex})" title="删除">🗑️</button>
+                </div>
+            </div>
+        </div>
+    `}).join('');
+
+    // 趋势图
+    const sorted = [...records].sort((a, b) => new Date(a.date) - new Date(b.date));
+    renderWeightChart(sorted);
+}
+
+function renderWeightChart(records) {
+    const ctx = document.getElementById('weightChart');
+    if (!ctx) return;
+
+    if (weightChart) {
+        weightChart.destroy();
+    }
+
+    const labels = records.map(r => formatDate(new Date(r.date)));
+    const weights = records.map(r => r.weight);
+    const waists = records.map(r => r.waist || null);
+
+    weightChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels,
+            datasets: [
+                {
+                    label: '体重',
+                    data: weights,
+                    borderColor: '#8fb9a8',
+                    backgroundColor: 'rgba(143, 185, 168, 0.1)',
+                    tension: 0.4,
+                    fill: true
+                },
+                {
+                    label: '腹围',
+                    data: waists,
+                    borderColor: '#e8d5b7',
+                    backgroundColor: 'rgba(232, 213, 183, 0.1)',
+                    tension: 0.4,
+                    fill: true,
+                    hidden: waists.every(w => w === null)
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'top'
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: false
+                }
+            }
+        }
+    });
+}
+
+function addWeightRecord() {
+    const weight = parseFloat(document.getElementById('weightInput').value);
+    const waist = parseFloat(document.getElementById('waistInput').value) || null;
+    const bowel = parseInt(document.getElementById('bowelInput').value) || 0;
+    const note = document.getElementById('weightNote').value.trim();
+    const dateVal = document.getElementById('weightDate').value || formatDate(new Date());
+    const editId = document.getElementById('weightEditId').value;
+
+    if (!weight || isNaN(weight)) {
+        alert('请输入体重');
+        return;
+    }
+
+    const records = Storage.get('weightRecords', []);
+
+    if (editId !== '') {
+        // 编辑模式
+        const idx = parseInt(editId);
+        records[idx].date = dateVal;
+        records[idx].weight = weight;
+        records[idx].waist = waist;
+        records[idx].bowel = bowel;
+        records[idx].note = note;
+    } else {
+        // 新增
+        records.push({
+            date: dateVal,
+            weight,
+            waist,
+            bowel,
+            note
+        });
+    }
+    Storage.set('weightRecords', records);
+
+    // 清空表单
+    document.getElementById('weightInput').value = '';
+    document.getElementById('waistInput').value = '';
+    document.getElementById('bowelInput').value = '';
+    document.getElementById('weightNote').value = '';
+    document.getElementById('weightDate').value = formatDate(new Date());
+    document.getElementById('weightEditId').value = '';
+    document.getElementById('weightSaveBtn').textContent = '保存记录';
+    document.getElementById('weightCancelBtn').style.display = 'none';
+
+    renderWeight();
+}
+
+function editWeightRecord(index) {
+    const records = Storage.get('weightRecords', []);
+    const record = records[index];
+    if (!record) return;
+
+    document.getElementById('weightInput').value = record.weight;
+    document.getElementById('waistInput').value = record.waist || '';
+    document.getElementById('bowelInput').value = record.bowel || 0;
+    document.getElementById('weightNote').value = record.note || '';
+    document.getElementById('weightDate').value = typeof record.date === 'string' && record.date.length === 10 ? record.date : formatDate(new Date(record.date));
+    document.getElementById('weightEditId').value = index;
+    document.getElementById('weightSaveBtn').textContent = '更新记录';
+    document.getElementById('weightCancelBtn').style.display = 'block';
+
+    // 滚动到表单
+    document.getElementById('weightInput').scrollIntoView({ behavior: 'smooth' });
+}
+
+function cancelWeightEdit() {
+    document.getElementById('weightInput').value = '';
+    document.getElementById('waistInput').value = '';
+    document.getElementById('bowelInput').value = '';
+    document.getElementById('weightNote').value = '';
+    document.getElementById('weightDate').value = formatDate(new Date());
+    document.getElementById('weightEditId').value = '';
+    document.getElementById('weightSaveBtn').textContent = '保存记录';
+    document.getElementById('weightCancelBtn').style.display = 'none';
+}
+
+function deleteWeightRecord(index) {
+    if (!confirm('确定删除这条体重记录吗？')) return;
+    const records = Storage.get('weightRecords', []);
+    records.splice(index, 1);
+    Storage.set('weightRecords', records);
+    renderWeight();
+}
+
+// ===== 胎心 =====
+function renderFetal() {
+    renderMovementRecords();
+    renderMonitorRecords();
+}
+
+function renderMovementRecords() {
+    const records = Storage.get('movementRecords', []);
+
+    const recordsEl = document.getElementById('movementRecords');
+    recordsEl.innerHTML = [...records].reverse().map((r, i) => {
+        const origIndex = records.length - 1 - i;
+        return `
+        <div class="movement-record">
+            <span>${formatDate(new Date(r.date))} ${new Date(r.date).toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' })}</span>
+            <span>胎动 ${r.count} 次</span>
+            <span>时长 ${r.duration}秒</span>
+            <div class="movement-record-actions">
+                <button onclick="deleteMovementRecord(${origIndex})" title="删除">🗑️</button>
+            </div>
+        </div>
+    `}).join('') || '<div style="text-align:center;color:var(--text-light);padding:20px;">暂无记录</div>';
+}
+
+function deleteMovementRecord(index) {
+    if (!confirm('确定删除这条胎动记录吗？')) return;
+    const records = Storage.get('movementRecords', []);
+    records.splice(index, 1);
+    Storage.set('movementRecords', records);
+    renderMovementRecords();
+}
+
+function startMovementTimer() {
+    if (movementTimerInterval) return;
+
+    movementTimerSeconds = 0;
+    currentMovementCount = 0;
+    document.getElementById('movementCount').textContent = '0';
+    document.getElementById('startTimerBtn').textContent = '计时中...';
+    document.getElementById('startTimerBtn').disabled = true;
+
+    movementTimerInterval = setInterval(() => {
+        movementTimerSeconds++;
+        const mins = Math.floor(movementTimerSeconds / 60);
+        const secs = movementTimerSeconds % 60;
+        document.getElementById('movementTimer').textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+
+        if (movementTimerSeconds >= 60) {
+            stopMovementTimer();
+        }
+    }, 1000);
+}
+
+function stopMovementTimer() {
+    if (movementTimerInterval) {
+        clearInterval(movementTimerInterval);
+        movementTimerInterval = null;
+    }
+    document.getElementById('startTimerBtn').textContent = '开始60秒计时';
+    document.getElementById('startTimerBtn').disabled = false;
+
+    // 保存记录
+    if (currentMovementCount > 0) {
+        const records = Storage.get('movementRecords', []);
+        records.push({
+            date: new Date().toISOString(),
+            count: currentMovementCount,
+            duration: movementTimerSeconds
+        });
+        Storage.set('movementRecords', records);
+        renderMovementRecords();
+    }
+}
+
+function recordMovement() {
+    if (!movementTimerInterval) {
+        startMovementTimer();
+    }
+    currentMovementCount++;
+    document.getElementById('movementCount').textContent = currentMovementCount;
+}
+
+function renderMonitorRecords() {
+    const records = Storage.get('monitorRecords', []);
+    const recordsEl = document.getElementById('monitorRecords');
+    recordsEl.innerHTML = [...records].reverse().map((r, i) => {
+        const origIndex = records.length - 1 - i;
+        return `
+        <div class="monitor-record">
+            <div class="monitor-record-header">
+                <span class="monitor-record-date">${formatDate(new Date(r.date))}</span>
+                <div style="display:flex;align-items:center;gap:8px;">
+                    <span class="monitor-record-time">${r.startTime || ''}</span>
+                    <div class="movement-record-actions">
+                        <button onclick="editMonitorRecord(${origIndex})" title="编辑">✏️</button>
+                        <button onclick="deleteMonitorRecord(${origIndex})" title="删除">🗑️</button>
+                    </div>
+                </div>
+            </div>
+            <div class="monitor-record-details">
+                <div class="monitor-record-detail">
+                    <span class="monitor-record-detail-label">监护时长</span>
+                    <span class="monitor-record-detail-value">${r.duration}分钟</span>
+                </div>
+                <div class="monitor-record-detail">
+                    <span class="monitor-record-detail-label">基线心率</span>
+                    <span class="monitor-record-detail-value">${r.heartRate}次/分</span>
+                </div>
+                <div class="monitor-record-detail">
+                    <span class="monitor-record-detail-label">胎动次数</span>
+                    <span class="monitor-record-detail-value">${r.movementCount}次</span>
+                </div>
+                <div class="monitor-record-detail">
+                    <span class="monitor-record-detail-label">宫缩</span>
+                    <span class="monitor-record-detail-value">${r.contraction ? '有' : '无'}</span>
+                </div>
+            </div>
+            ${r.doctorNote ? `<div class="monitor-record-note">医生评语: ${r.doctorNote}</div>` : ''}
+            ${r.note ? `<div class="monitor-record-note">备注: ${r.note}</div>` : ''}
+        </div>
+    `}).join('') || '<div style="text-align:center;color:var(--text-light);padding:20px;">暂无记录</div>';
+}
+
+function editMonitorRecord(index) {
+    const records = Storage.get('monitorRecords', []);
+    const r = records[index];
+    if (!r) return;
+
+    showModal('编辑胎心监护记录', `
+        <div class="modal-form">
+            <div class="input-row">
+                <div class="input-group">
+                    <label>监护日期</label>
+                    <input type="date" id="monitorDate" value="${r.date}">
+                </div>
+                <div class="input-group">
+                    <label>开始时间</label>
+                    <input type="time" id="monitorStartTime" value="${r.startTime || ''}">
+                </div>
+            </div>
+            <div class="input-row">
+                <div class="input-group">
+                    <label>监护时长(分钟)</label>
+                    <input type="number" id="monitorDuration" value="${r.duration}">
+                </div>
+                <div class="input-group">
+                    <label>基线心率</label>
+                    <input type="number" id="monitorHeartRate" value="${r.heartRate}">
+                </div>
+            </div>
+            <div class="input-row">
+                <div class="input-group">
+                    <label>胎动次数</label>
+                    <input type="number" id="monitorMovementCount" value="${r.movementCount}">
+                </div>
+                <div class="input-group">
+                    <label>有无宫缩</label>
+                    <select id="monitorContraction">
+                        <option value="false" ${!r.contraction ? 'selected' : ''}>无</option>
+                        <option value="true" ${r.contraction ? 'selected' : ''}>有</option>
+                    </select>
+                </div>
+            </div>
+            <div class="input-group">
+                <label>医生评语</label>
+                <input type="text" id="monitorDoctorNote" value="${r.doctorNote || ''}">
+            </div>
+            <div class="input-group">
+                <label>个人备注</label>
+                <input type="text" id="monitorNote" value="${r.note || ''}">
+            </div>
+            <div class="modal-actions">
+                <button class="btn-secondary" onclick="closeModal()">取消</button>
+                <button class="btn-primary" onclick="saveEditMonitorRecord(${index})">保存</button>
+            </div>
+        </div>
+    `);
+}
+
+function saveEditMonitorRecord(index) {
+    const records = Storage.get('monitorRecords', []);
+    records[index] = {
+        ...records[index],
+        date: document.getElementById('monitorDate').value,
+        startTime: document.getElementById('monitorStartTime').value,
+        duration: document.getElementById('monitorDuration').value,
+        heartRate: document.getElementById('monitorHeartRate').value,
+        movementCount: document.getElementById('monitorMovementCount').value,
+        contraction: document.getElementById('monitorContraction').value === 'true',
+        doctorNote: document.getElementById('monitorDoctorNote').value,
+        note: document.getElementById('monitorNote').value
+    };
+    Storage.set('monitorRecords', records);
+    closeModal();
+    renderFetal();
+}
+
+function deleteMonitorRecord(index) {
+    if (!confirm('确定删除这条胎心监护记录吗？')) return;
+    const records = Storage.get('monitorRecords', []);
+    records.splice(index, 1);
+    Storage.set('monitorRecords', records);
+    renderFetal();
+}
+
+function showAddMonitorModal() {
+    showModal('添加胎心监护记录', `
+        <div class="modal-form">
+            <div class="input-row">
+                <div class="input-group">
+                    <label>监护日期</label>
+                    <input type="date" id="monitorDate" value="${new Date().toISOString().split('T')[0]}">
+                </div>
+                <div class="input-group">
+                    <label>开始时间</label>
+                    <input type="time" id="monitorStartTime">
+                </div>
+            </div>
+            <div class="input-row">
+                <div class="input-group">
+                    <label>监护时长(分钟)</label>
+                    <input type="number" id="monitorDuration" placeholder="20">
+                </div>
+                <div class="input-group">
+                    <label>基线心率</label>
+                    <input type="number" id="monitorHeartRate" placeholder="140">
+                </div>
+            </div>
+            <div class="input-row">
+                <div class="input-group">
+                    <label>胎动次数</label>
+                    <input type="number" id="monitorMovementCount" placeholder="3">
+                </div>
+                <div class="input-group">
+                    <label>有无宫缩</label>
+                    <select id="monitorContraction">
+                        <option value="false">无</option>
+                        <option value="true">有</option>
+                    </select>
+                </div>
+            </div>
+            <div class="input-group">
+                <label>医生评语</label>
+                <input type="text" id="monitorDoctorNote" placeholder="医生评价">
+            </div>
+            <div class="input-group">
+                <label>个人备注</label>
+                <input type="text" id="monitorNote" placeholder="个人备注">
+            </div>
+            <div class="modal-actions">
+                <button class="btn-secondary" onclick="closeModal()">取消</button>
+                <button class="btn-primary" onclick="addMonitorRecord()">保存</button>
+            </div>
+        </div>
+    `);
+}
+
+function addMonitorRecord() {
+    const records = Storage.get('monitorRecords', []);
+    records.push({
+        id: Date.now(),
+        date: document.getElementById('monitorDate').value,
+        startTime: document.getElementById('monitorStartTime').value,
+        duration: document.getElementById('monitorDuration').value,
+        heartRate: document.getElementById('monitorHeartRate').value,
+        movementCount: document.getElementById('monitorMovementCount').value,
+        contraction: document.getElementById('monitorContraction').value === 'true',
+        doctorNote: document.getElementById('monitorDoctorNote').value,
+        note: document.getElementById('monitorNote').value
+    });
+    Storage.set('monitorRecords', records);
+    closeModal();
+    renderFetal();
+}
+
+// ===== 产检 =====
+function renderCheckup() {
+    const appointments = Storage.get('appointments', []);
+    const today = new Date();
+
+    // 找到最近的未来预约
+    const upcoming = appointments
+        .filter(a => new Date(a.date) >= today)
+        .sort((a, b) => new Date(a.date) - new Date(b.date))[0];
+
+    if (upcoming) {
+        const daysTo = Math.floor((new Date(upcoming.date) - today) / (1000 * 60 * 60 * 24));
+        document.getElementById('checkupCountdown').textContent = `${daysTo}天`;
+        document.getElementById('checkupDetail').textContent = `${upcoming.date} · ${upcoming.hospital} · ${upcoming.project}`;
+    } else {
+        document.getElementById('checkupCountdown').textContent = '--';
+        document.getElementById('checkupDetail').textContent = '暂无预约';
+    }
+
+    // 预约列表
+    const appointmentList = document.getElementById('appointmentList');
+    appointmentList.innerHTML = [...appointments].sort((a, b) => new Date(a.date) - new Date(b.date)).map(a => {
+        const date = new Date(a.date);
+        const daysTo = Math.floor((date - today) / (1000 * 60 * 60 * 24));
+        return `
+            <div class="appointment-item">
+                <div class="appointment-item-left">
+                    <div class="appointment-item-date">
+                        <div class="appointment-item-date-day">${date.getDate()}</div>
+                        <div class="appointment-item-date-month">${date.getMonth() + 1}月</div>
+                    </div>
+                    <div class="appointment-item-info">
+                        <div class="appointment-item-hospital">${a.hospital}</div>
+                        <div class="appointment-item-project">${a.project} · ${a.time || '待定'}</div>
+                    </div>
+                </div>
+                <div class="appointment-item-right">
+                    <div class="appointment-item-countdown">${daysTo >= 0 ? daysTo + '天后' : '已过期'}</div>
+                    <button class="appointment-item-delete" onclick="deleteAppointment(${a.id})">删除</button>
+                </div>
+            </div>
+        `;
+    }).join('') || '<div style="text-align:center;color:var(--text-light);padding:20px;">暂无预约</div>';
+}
+
+function renderReports() {
+    const reports = Storage.get('reports', []);
+    const reportList = document.getElementById('reportList');
+    reportList.innerHTML = [...reports].reverse().map(r => `
+        <div class="report-item">
+            <div class="report-item-header">
+                <span class="report-item-title">${r.title || '产检报告'}</span>
+                <div style="display:flex;align-items:center;gap:8px;">
+                    <span class="report-item-date">${r.date}</span>
+                    <button onclick="deleteReport(${r.id})" style="background:none;border:none;cursor:pointer;font-size:14px;" title="删除">🗑️</button>
+                </div>
+            </div>
+            ${r.images ? `
+            <div class="report-images" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
+                ${r.images.map(img => `<img src="${img}" onclick="window.open('${img}')" style="width:80px;height:80px;object-fit:cover;border-radius:8px;cursor:pointer;">`).join('')}
+            </div>
+            ` : ''}
+            ${r.bpd || r.hc || r.ac || r.fl ? `
+            <div class="report-item-metrics">
+                <div class="report-metric">
+                    <div class="report-metric-label">BPD双顶径</div>
+                    <div class="report-metric-value">${r.bpd || '--'}cm</div>
+                    <div class="report-metric-ref">孕${r.week || '--'}周参考: ${getStandardRef(r.week, 'bpd')}</div>
+                </div>
+                <div class="report-metric">
+                    <div class="report-metric-label">HC头围</div>
+                    <div class="report-metric-value">${r.hc || '--'}cm</div>
+                    <div class="report-metric-ref">参考: ${getStandardRef(r.week, 'hc')}</div>
+                </div>
+                <div class="report-metric">
+                    <div class="report-metric-label">AC腹围</div>
+                    <div class="report-metric-value">${r.ac || '--'}cm</div>
+                    <div class="report-metric-ref">参考: ${getStandardRef(r.week, 'ac')}</div>
+                </div>
+                <div class="report-metric">
+                    <div class="report-metric-label">FL股骨长</div>
+                    <div class="report-metric-value">${r.fl || '--'}cm</div>
+                    <div class="report-metric-ref">参考: ${getStandardRef(r.week, 'fl')}</div>
+                </div>
+                <div class="report-metric">
+                    <div class="report-metric-label">预估体重</div>
+                    <div class="report-metric-value">${r.estWeight || '--'}g</div>
+                    <div class="report-metric-ref">${r.week ? '孕' + r.week + '周' : ''}</div>
+                </div>
+            </div>
+            ` : ''}
+            ${r.note ? `<div style="margin-top:8px;font-size:13px;color:var(--text-secondary);">${r.note}</div>` : ''}
+        </div>
+    `).join('') || '<div style="text-align:center;color:var(--text-light);padding:20px;">暂无报告</div>';
+}
+
+function getStandardRef(week, type) {
+    if (!week) return '--';
+    const w = parseInt(week);
+    const standards = {
+        bpd: BPD_STANDARD,
+        hc: { 12: 7.0, 16: 12.0, 20: 17.0, 24: 22.0, 28: 26.0, 32: 29.0, 36: 31.5, 40: 33.5 },
+        ac: AC_STANDARD,
+        fl: FL_STANDARD
+    };
+    const data = standards[type];
+    if (!data) return '--';
+    const keys = Object.keys(data).map(Number).sort((a,b) => a-b);
+    let ref = data[keys[0]];
+    for (let k of keys) {
+        if (w >= k) ref = data[k];
+    }
+    const unit = type === 'bpd' || type === 'fl' ? 'cm' : 'cm';
+    return `${ref}${unit}`;
+}
+
+function deleteReport(id) {
+    if (!confirm('确定删除这条报告吗？')) return;
+    const reports = Storage.get('reports', []).filter(r => r.id !== id);
+    Storage.set('reports', reports);
+    renderReports();
+}
+
+function showAddAppointmentModal() {
+    showModal('添加产检预约', `
+        <div class="modal-form">
+            <div class="input-row">
+                <div class="input-group">
+                    <label>预约日期</label>
+                    <input type="date" id="appointmentDate" value="${new Date().toISOString().split('T')[0]}">
+                </div>
+                <div class="input-group">
+                    <label>预约时间</label>
+                    <input type="time" id="appointmentTime">
+                </div>
+            </div>
+            <div class="input-group">
+                <label>医院</label>
+                <input type="text" id="appointmentHospital" placeholder="例如：妇幼保健院">
+            </div>
+            <div class="input-group">
+                <label>检查项目</label>
+                <select id="appointmentProject">
+                    <option value="B超">B超</option>
+                    <option value="大排畸">大排畸</option>
+                    <option value="血常规">血常规</option>
+                    <option value="铁蛋白">铁蛋白</option>
+                    <option value="胎心监护">胎心监护</option>
+                    <option value="其他">其他</option>
+                </select>
+            </div>
+            <div class="modal-actions">
+                <button class="btn-secondary" onclick="closeModal()">取消</button>
+                <button class="btn-primary" onclick="addAppointment()">保存</button>
+            </div>
+        </div>
+    `);
+}
+
+function addAppointment() {
+    const appointments = Storage.get('appointments', []);
+    appointments.push({
+        id: Date.now(),
+        date: document.getElementById('appointmentDate').value,
+        time: document.getElementById('appointmentTime').value,
+        hospital: document.getElementById('appointmentHospital').value,
+        project: document.getElementById('appointmentProject').value
+    });
+    Storage.set('appointments', appointments);
+    closeModal();
+    renderCheckup();
+}
+
+function deleteAppointment(id) {
+    if (!confirm('确定删除这个预约吗？')) return;
+    const appointments = Storage.get('appointments', []).filter(a => a.id !== id);
+    Storage.set('appointments', appointments);
+    renderCheckup();
+}
+
+function showAddReportModal() {
+    // 计算当前孕周
+    const lmp = new Date(Storage.get('lmpDate', DEFAULT_DATA.lmpDate));
+    const today = new Date();
+    const currentWeek = Math.floor((today - lmp) / (1000 * 60 * 60 * 24) / 7);
+
+    showModal('记录产检报告', `
+        <div class="modal-form">
+            <div class="input-group">
+                <label>报告日期</label>
+                <input type="date" id="reportDate" value="${new Date().toISOString().split('T')[0]}">
+            </div>
+            <div class="input-group">
+                <label>报告标题</label>
+                <input type="text" id="reportTitle" placeholder="例如：大排畸B超">
+            </div>
+            <div class="input-group">
+                <label>当前孕周</label>
+                <input type="number" id="reportWeek" min="1" max="42" value="${currentWeek || ''}" placeholder="例如：24">
+            </div>
+            <div class="input-row">
+                <div class="input-group">
+                    <label>双顶径BPD (cm)</label>
+                    <input type="number" id="reportBPD" step="0.01" placeholder="例如：5.2">
+                </div>
+                <div class="input-group">
+                    <label>头围HC (cm)</label>
+                    <input type="number" id="reportHC" step="0.01" placeholder="例如：18.0">
+                </div>
+            </div>
+            <div class="input-row">
+                <div class="input-group">
+                    <label>腹围AC (cm)</label>
+                    <input type="number" id="reportAC" step="0.01" placeholder="例如：18.5">
+                </div>
+                <div class="input-group">
+                    <label>股骨长FL (cm)</label>
+                    <input type="number" id="reportFL" step="0.01" placeholder="例如：3.8">
+                </div>
+            </div>
+            <div class="input-group">
+                <label>预估体重 (g)</label>
+                <input type="number" id="reportEstWeight" placeholder="例如：350">
+            </div>
+            <div class="input-group">
+                <label>图片上传（粘贴图片URL或Base64，多个用换行分隔）</label>
+                <textarea id="reportImages" placeholder="https://example.com/b超.jpg" style="min-height:60px;"></textarea>
+            </div>
+            <div class="input-group">
+                <label>备注</label>
+                <input type="text" id="reportNote" placeholder="其他备注">
+            </div>
+            <div class="modal-actions">
+                <button class="btn-secondary" onclick="closeModal()">取消</button>
+                <button class="btn-primary" onclick="addReport()">保存</button>
+            </div>
+        </div>
+    `);
+}
+
+function addReport() {
+    const imagesText = document.getElementById('reportImages').value.trim();
+    const images = imagesText ? imagesText.split('\n').map(s => s.trim()).filter(s => s) : null;
+
+    const reports = Storage.get('reports', []);
+    reports.push({
+        id: Date.now(),
+        date: document.getElementById('reportDate').value,
+        title: document.getElementById('reportTitle').value,
+        week: document.getElementById('reportWeek').value,
+        bpd: document.getElementById('reportBPD').value,
+        hc: document.getElementById('reportHC').value,
+        ac: document.getElementById('reportAC').value,
+        fl: document.getElementById('reportFL').value,
+        estWeight: document.getElementById('reportEstWeight').value,
+        images: images,
+        note: document.getElementById('reportNote').value
+    });
+    Storage.set('reports', reports);
+    closeModal();
+    renderReports();
+}
+
+// ===== 记账 =====
+function renderAccounting() {
+    const transactions = Storage.get('transactions', []);
+    const today = new Date();
+    const currentMonth = today.getMonth();
+    const currentYear = today.getFullYear();
+
+    // 本月数据
+    const monthTransactions = transactions.filter(t => {
+        const d = new Date(t.date);
+        return d.getMonth() === currentMonth && d.getFullYear() === currentYear;
+    });
+
+    const monthIncome = monthTransactions.filter(t => t.type === 'income').reduce((sum, t) => sum + t.amount, 0);
+    const monthExpense = monthTransactions.filter(t => t.type === 'expense').reduce((sum, t) => sum + t.amount, 0);
+
+    document.getElementById('monthBalance').textContent = `¥${(monthIncome - monthExpense).toFixed(2)}`;
+    document.getElementById('monthIncome').textContent = `¥${monthIncome.toFixed(2)}`;
+    document.getElementById('monthExpense').textContent = `¥${monthExpense.toFixed(2)}`;
+
+    // 快捷分类渲染
+    const categories = Storage.get('customCategories', DEFAULT_DATA.customCategories);
+    const categoryGrid = document.getElementById('categoryGrid');
+    categoryGrid.innerHTML = categories.map(c => `
+        <div class="category-item" onclick="quickAddTransaction('${c.name}', 'expense')">
+            <span class="category-icon">${c.icon}</span>
+            <span class="category-name">${c.name}</span>
+        </div>
+    `).join('');
+
+    // 月份筛选器
+    const months = [...new Set(transactions.map(t => t.date.substring(0, 7)))].sort().reverse();
+    const monthFilter = document.getElementById('billMonthFilter');
+    monthFilter.innerHTML = months.map(m => `<option value="${m}">${m}</option>`).join('') || '<option value="">无记录</option>';
+
+    renderBills();
+    renderStats();
+}
+
+function renderBills() {
+    const transactions = Storage.get('transactions', []);
+    const typeFilter = document.getElementById('billTypeFilter')?.value || 'all';
+    const monthFilter = document.getElementById('billMonthFilter')?.value || '';
+
+    let filtered = transactions;
+    if (typeFilter !== 'all') {
+        filtered = filtered.filter(t => t.type === typeFilter);
+    }
+    if (monthFilter) {
+        filtered = filtered.filter(t => t.date.startsWith(monthFilter));
+    }
+
+    const billList = document.getElementById('billList');
+    billList.innerHTML = [...filtered].reverse().map(t => `
+        <div class="bill-item">
+            <div class="bill-item-left">
+                <div class="bill-item-name">${t.name}</div>
+                <div class="bill-item-meta">${t.date} · ${t.category}${t.note ? ' · ' + t.note : ''}</div>
+            </div>
+            <div class="bill-item-amount ${t.type}">
+                ${t.type === 'income' ? '+' : '-'}¥${t.amount.toFixed(2)}
+            </div>
+        </div>
+    `).join('') || '<div style="text-align:center;color:var(--text-light);padding:20px;">暂无账单</div>';
+}
+
+function renderStats() {
+    const transactions = Storage.get('transactions', []);
+    const today = new Date();
+
+    let filtered = transactions;
+    if (statsPeriod === 'week') {
+        const weekAgo = new Date(today - 7 * 24 * 60 * 60 * 1000);
+        filtered = transactions.filter(t => new Date(t.date) >= weekAgo);
+    } else if (statsPeriod === 'month') {
+        filtered = transactions.filter(t => {
+            const d = new Date(t.date);
+            return d.getMonth() === today.getMonth() && d.getFullYear() === today.getFullYear();
+        });
+    } else if (statsPeriod === 'year') {
+        filtered = transactions.filter(t => new Date(t.date).getFullYear() === today.getFullYear());
+    }
+
+    const expenses = filtered.filter(t => t.type === 'expense');
+
+    // 分类统计
+    const categoryData = {};
+    expenses.forEach(t => {
+        categoryData[t.category] = (categoryData[t.category] || 0) + t.amount;
+    });
+
+    // 饼图
+    const pieCtx = document.getElementById('expensePieChart');
+    if (expensePieChart) expensePieChart.destroy();
+    expensePieChart = new Chart(pieCtx, {
+        type: 'doughnut',
+        data: {
+            labels: Object.keys(categoryData),
+            datasets: [{
+                data: Object.values(categoryData),
+                backgroundColor: ['#8fb9a8', '#e8d5b7', '#d4c5e8', '#c5d8e8', '#e8c5c5', '#c5e8d4', '#e8e8c5', '#d4d4d4']
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'right'
+                }
+            }
+        }
+    });
+
+    // 趋势图（近7天）
+    const trendData = {};
+    for (let i = 6; i >= 0; i--) {
+        const d = new Date(today - i * 24 * 60 * 60 * 1000);
+        const dateStr = formatDate(d);
+        trendData[dateStr] = 0;
+    }
+    expenses.forEach(t => {
+        const dateStr = t.date;
+        if (trendData[dateStr] !== undefined) {
+            trendData[dateStr] += t.amount;
+        }
+    });
+
+    const trendCtx = document.getElementById('expenseTrendChart');
+    if (expenseTrendChart) expenseTrendChart.destroy();
+    expenseTrendChart = new Chart(trendCtx, {
+        type: 'bar',
+        data: {
+            labels: Object.keys(trendData),
+            datasets: [{
+                label: '支出',
+                data: Object.values(trendData),
+                backgroundColor: '#8fb9a8'
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false
+        }
+    });
+
+    // 排行榜
+    const ranking = Object.entries(categoryData).sort((a, b) => b[1] - a[1]);
+    document.getElementById('expenseRanking').innerHTML = ranking.map((r, i) => `
+        <div class="ranking-item">
+            <div class="ranking-rank ${i < 3 ? 'top' : ''}">${i + 1}</div>
+            <div class="ranking-name">${r[0]}</div>
+            <div class="ranking-amount">¥${r[1].toFixed(2)}</div>
+        </div>
+    `).join('') || '<div style="text-align:center;color:var(--text-light);padding:20px;">暂无数据</div>';
+}
+
+function changeStatsPeriod(period) {
+    statsPeriod = period;
+    document.querySelectorAll('.stats-tab').forEach(t => t.classList.remove('active'));
+    event.target.classList.add('active');
+    renderStats();
+}
+
+function showTransactionModal(type) {
+    const typeName = type === 'income' ? '收入' : '支出';
+    const customCats = Storage.get('customCategories', DEFAULT_DATA.customCategories);
+    const categories = type === 'expense' 
+        ? customCats.map(c => c.name)
+        : ['工资', '奖金', '红包', '其他'];
+
+    showModal(`记${typeName}`, `
+        <div class="modal-form">
+            <div class="input-group">
+                <label>金额</label>
+                <input type="number" id="transAmount" step="0.01" placeholder="0.00">
+            </div>
+            <div class="input-group">
+                <label>名称</label>
+                <input type="text" id="transName" placeholder="例如：大排畸B超">
+            </div>
+            <div class="input-group">
+                <label>分类</label>
+                <select id="transCategory">
+                    ${categories.map(c => `<option value="${c}">${c}</option>`).join('')}
+                </select>
+            </div>
+            <div class="input-group">
+                <label>日期</label>
+                <input type="date" id="transDate" value="${new Date().toISOString().split('T')[0]}">
+            </div>
+            <div class="input-group">
+                <label>备注</label>
+                <input type="text" id="transNote" placeholder="可选">
+            </div>
+            <div class="modal-actions">
+                <button class="btn-secondary" onclick="closeModal()">取消</button>
+                <button class="btn-primary" onclick="addTransaction('${type}')">保存</button>
+            </div>
+        </div>
+    `);
+}
+
+function quickAddTransaction(category, type) {
+    showTransactionModal(type);
+    setTimeout(() => {
+        const select = document.getElementById('transCategory');
+        if (select) select.value = category;
+    }, 100);
+}
+
+function addTransaction(type) {
+    const amount = parseFloat(document.getElementById('transAmount').value);
+    const name = document.getElementById('transName').value.trim();
+    const category = document.getElementById('transCategory').value;
+    const date = document.getElementById('transDate').value;
+    const note = document.getElementById('transNote').value;
+
+    if (!amount || isNaN(amount) || !name) {
+        alert('请填写完整信息');
+        return;
+    }
+
+    const transactions = Storage.get('transactions', []);
+    transactions.push({
+        id: Date.now(),
+        type,
+        amount,
+        name,
+        category,
+        date,
+        note
+    });
+    Storage.set('transactions', transactions);
+    closeModal();
+    renderAccounting();
+}
+
+function showCategoryManagerModal() {
+    const categories = Storage.get('customCategories', DEFAULT_DATA.customCategories);
+    showModal('管理快捷分类', `
+        <div class="modal-form">
+            <div class="category-manager-list" id="categoryManagerList">
+                ${categories.map((c, i) => `
+                    <div class="category-manager-item">
+                        <input type="text" class="cat-name-input" value="${c.name}" data-index="${i}">
+                        <input type="text" class="cat-icon-input" value="${c.icon}" data-index="${i}" placeholder="图标" style="width:50px;text-align:center;">
+                        <button class="btn-text" onclick="deleteCategory(${i})" style="color:var(--danger);">删除</button>
+                    </div>
+                `).join('')}
+            </div>
+            <div class="input-row">
+                <div class="input-group">
+                    <label>名称</label>
+                    <input type="text" id="newCatName" placeholder="分类名称">
+                </div>
+                <div class="input-group">
+                    <label>图标</label>
+                    <input type="text" id="newCatIcon" placeholder="🏥">
+                </div>
+            </div>
+            <button class="btn-secondary" onclick="addCategory()" style="width:100%;">+ 添加新分类</button>
+            <div class="modal-actions">
+                <button class="btn-secondary" onclick="closeModal()">取消</button>
+                <button class="btn-primary" onclick="saveCategories()">保存全部</button>
+            </div>
+        </div>
+    `);
+}
+
+function addCategory() {
+    const name = document.getElementById('newCatName').value.trim();
+    const icon = document.getElementById('newCatIcon').value.trim() || '📦';
+    if (!name) return;
+
+    const categories = Storage.get('customCategories', DEFAULT_DATA.customCategories);
+    categories.push({ name, icon });
+    Storage.set('customCategories', categories);
+    document.getElementById('newCatName').value = '';
+    document.getElementById('newCatIcon').value = '';
+    showCategoryManagerModal(); // refresh modal
+}
+
+function deleteCategory(index) {
+    if (!confirm('确定删除这个分类吗？')) return;
+    const categories = Storage.get('customCategories', DEFAULT_DATA.customCategories);
+    categories.splice(index, 1);
+    Storage.set('customCategories', categories);
+    showCategoryManagerModal();
+}
+
+function saveCategories() {
+    const nameInputs = document.querySelectorAll('.cat-name-input');
+    const iconInputs = document.querySelectorAll('.cat-icon-input');
+    const categories = [];
+    nameInputs.forEach((input, i) => {
+        const name = input.value.trim();
+        if (name) {
+            categories.push({
+                name: name,
+                icon: iconInputs[i]?.value?.trim() || '📦'
+            });
+        }
+    });
+    Storage.set('customCategories', categories);
+    closeModal();
+    renderAccounting();
+}
+
+// ===== 物品准备 =====
+function renderItems() {
+    const items = Storage.get('items', DEFAULT_DATA.items);
+
+    // 渲染各分类
+    const categories = {
+        mom: ['momItems', 'wardItems', 'docItems', 'miscItems'],
+        baby: ['babyEssential', 'babyFeeding', 'babyCare', 'babyClothes', 'babyTravel', 'babyMedicine']
+    };
+
+    Object.entries(categories).forEach(([tab, lists]) => {
+        lists.forEach(listKey => {
+            const el = document.getElementById(listKey);
+            if (!el) return;
+            const list = items[tab][listKey] || [];
+            el.innerHTML = list.map((item, index) => `
+                <div class="item-row ${item.checked ? 'checked' : ''}">
+                    <div class="item-checkbox ${item.checked ? 'checked' : ''}" onclick="toggleItem('${tab}', '${listKey}', ${index})">
+                        ${item.checked ? '✓' : ''}
+                    </div>
+                    <span class="item-name">${item.name}</span>
+                    ${item.stock !== undefined ? `
+                        <div style="display:flex;align-items:center;gap:4px;">
+                            <button onclick="adjustStock('${tab}', '${listKey}', ${index}, -1)" style="background:none;border:none;cursor:pointer;font-size:16px;">-</button>
+                            <span style="font-size:12px;min-width:20px;text-align:center;">${item.stock}</span>
+                            <button onclick="adjustStock('${tab}', '${listKey}', ${index}, 1)" style="background:none;border:none;cursor:pointer;font-size:16px;">+</button>
+                        </div>
+                    ` : ''}
+                    <button class="item-delete" onclick="deleteItem('${tab}', '${listKey}', ${index})">🗑️</button>
+                </div>
+            `).join('');
+        });
+    });
+}
+
+function toggleItem(tab, listKey, index) {
+    const items = Storage.get('items', DEFAULT_DATA.items);
+    items[tab][listKey][index].checked = !items[tab][listKey][index].checked;
+    Storage.set('items', items);
+    renderItems();
+}
+
+function adjustStock(tab, listKey, index, delta) {
+    const items = Storage.get('items', DEFAULT_DATA.items);
+    items[tab][listKey][index].stock = Math.max(0, (items[tab][listKey][index].stock || 0) + delta);
+    Storage.set('items', items);
+    renderItems();
+}
+
+function deleteItem(tab, listKey, index) {
+    if (!confirm('确定删除这个物品吗？')) return;
+    const items = Storage.get('items', DEFAULT_DATA.items);
+    items[tab][listKey].splice(index, 1);
+    Storage.set('items', items);
+    renderItems();
+}
+
+function showAddItemModal(tab, listKey) {
+    showModal('添加物品', `
+        <div class="modal-form">
+            <div class="input-group">
+                <label>物品名称</label>
+                <input type="text" id="newItemName" placeholder="物品名称">
+            </div>
+            <div class="modal-actions">
+                <button class="btn-secondary" onclick="closeModal()">取消</button>
+                <button class="btn-primary" onclick="addItem('${tab}', '${listKey}')">添加</button>
+            </div>
+        </div>
+    `);
+}
+
+function addItem(tab, listKey) {
+    const name = document.getElementById('newItemName').value.trim();
+    if (!name) return;
+
+    const items = Storage.get('items', DEFAULT_DATA.items);
+    items[tab][listKey].push({
+        name,
+        checked: false,
+        status: '待选购',
+        stock: 0
+    });
+    Storage.set('items', items);
+    closeModal();
+    renderItems();
+}
+
+// ===== 备忘录 =====
+function renderMemos() {
+    const memos = Storage.get('memos', []);
+    const memoList = document.getElementById('memoList');
+    memoList.innerHTML = [...memos].reverse().map(m => `
+        <div class="memo-item">
+            <div class="memo-item-header">
+                <span class="memo-item-date">${formatDate(new Date(m.date))} ${new Date(m.date).toLocaleTimeString('zh-CN')}</span>
+                <div class="memo-item-actions">
+                    <button onclick="editMemo(${m.id})">✏️</button>
+                    <button onclick="deleteMemo(${m.id})">🗑️</button>
+                </div>
+            </div>
+            <div class="memo-item-content">${escapeHtml(m.content)}</div>
+            ${m.images ? `<div class="memo-item-images">${m.images.map(img => `<img src="${img}" onclick="window.open('${img}')">`).join('')}</div>` : ''}
+        </div>
+    `).join('') || '<div style="text-align:center;color:var(--text-light);padding:40px;">暂无备忘录</div>';
+}
+
+function showAddMemoModal() {
+    showModal('新建备忘录', `
+        <div class="modal-form">
+            <div class="input-group">
+                <label>内容</label>
+                <textarea id="memoContent" placeholder="记录重要事项..."></textarea>
+            </div>
+            <div class="input-group">
+                <label>图片链接（可选，多个用逗号分隔）</label>
+                <input type="text" id="memoImages" placeholder="图片URL">
+            </div>
+            <div class="modal-actions">
+                <button class="btn-secondary" onclick="closeModal()">取消</button>
+                <button class="btn-primary" onclick="addMemo()">保存</button>
+            </div>
+        </div>
+    `);
+}
+
+function addMemo() {
+    const content = document.getElementById('memoContent').value.trim();
+    if (!content) return;
+
+    const imagesStr = document.getElementById('memoImages').value.trim();
+    const images = imagesStr ? imagesStr.split(',').map(s => s.trim()).filter(s => s) : null;
+
+    const memos = Storage.get('memos', []);
+    memos.push({
+        id: Date.now(),
+        date: new Date().toISOString(),
+        content,
+        images
+    });
+    Storage.set('memos', memos);
+    closeModal();
+    renderMemos();
+}
+
+function editMemo(id) {
+    const memos = Storage.get('memos', []);
+    const memo = memos.find(m => m.id === id);
+    if (!memo) return;
+
+    showModal('编辑备忘录', `
+        <div class="modal-form">
+            <div class="input-group">
+                <label>内容</label>
+                <textarea id="editMemoContent">${escapeHtml(memo.content)}</textarea>
+            </div>
+            <div class="input-group">
+                <label>图片链接</label>
+                <input type="text" id="editMemoImages" value="${memo.images ? memo.images.join(', ') : ''}">
+            </div>
+            <div class="modal-actions">
+                <button class="btn-secondary" onclick="closeModal()">取消</button>
+                <button class="btn-primary" onclick="saveEditMemo(${id})">保存</button>
+            </div>
+        </div>
+    `);
+}
+
+function saveEditMemo(id) {
+    const memos = Storage.get('memos', []);
+    const memo = memos.find(m => m.id === id);
+    if (!memo) return;
+
+    memo.content = document.getElementById('editMemoContent').value.trim();
+    const imagesStr = document.getElementById('editMemoImages').value.trim();
+    memo.images = imagesStr ? imagesStr.split(',').map(s => s.trim()).filter(s => s) : null;
+
+    Storage.set('memos', memos);
+    closeModal();
+    renderMemos();
+}
+
+function deleteMemo(id) {
+    if (!confirm('确定删除这条备忘录吗？')) return;
+    const memos = Storage.get('memos', []).filter(m => m.id !== id);
+    Storage.set('memos', memos);
+    renderMemos();
+}
+
+// ===== 工具函数 =====
+function showModal(title, content) {
+    document.getElementById('modalTitle').textContent = title;
+    document.getElementById('modalBody').innerHTML = content;
+    document.getElementById('modalOverlay').classList.add('active');
+}
+
+function closeModal() {
+    document.getElementById('modalOverlay').classList.remove('active');
+}
+
+function formatDate(date) {
+    return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+}
+
+function isSameDay(d1, d2) {
+    return d1.getFullYear() === d2.getFullYear() &&
+           d1.getMonth() === d2.getMonth() &&
+           d1.getDate() === d2.getDate();
+}
+
+function escapeHtml(text) {
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+}
+
+// ===== 数据导出/导入 =====
+const DATA_KEYS = [
+    'lmpDate', 'prePregnancyWeight', 'supplements', 'supplementRecords',
+    'weightRecords', 'movementRecords', 'monitorRecords',
+    'appointments', 'reports', 'transactions', 'budget',
+    'customCategories', 'items', 'memos'
+];
+
+function exportAllData() {
+    const backup = {};
+    DATA_KEYS.forEach(key => {
+        backup[key] = Storage.get(key, DEFAULT_DATA[key]);
+    });
+    backup._exportDate = new Date().toISOString();
+    backup._appVersion = '1.0';
+
+    const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `孕期工作台备份_${formatDate(new Date())}.json`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+}
+
+function importAllData(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+
+    if (!confirm('导入将覆盖当前所有数据，确定继续吗？')) {
+        event.target.value = '';
+        return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = function(e) {
+        try {
+            const backup = JSON.parse(e.target.result);
+            let importedCount = 0;
+            DATA_KEYS.forEach(key => {
+                if (backup[key] !== undefined) {
+                    Storage.set(key, backup[key]);
+                    importedCount++;
+                }
+            });
+            alert(`数据恢复成功！共导入 ${importedCount} 项数据。\n页面将自动刷新。`);
+            location.reload();
+        } catch (err) {
+            alert('文件格式错误，无法导入。请确认是孕期工作台导出的 .json 备份文件。');
+        }
+    };
+    reader.readAsText(file);
+    event.target.value = '';
+}
+
+// 点击遮罩关闭模态框
+document.getElementById('modalOverlay').addEventListener('click', (e) => {
+    if (e.target === document.getElementById('modalOverlay')) {
+        closeModal();
+    }
+});
+
+// 启动
+document.addEventListener('DOMContentLoaded', init);
+
+</script>
+</body>
+</html>
