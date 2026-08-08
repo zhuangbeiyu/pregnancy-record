@@ -1,5 +1,6 @@
-const CACHE_NAME = 'pregnancy-record-v12';
-const BASE = '/';
+const CACHE_NAME = 'pregnancy-record-v13';
+let BASE = self.location.pathname.replace(/\/sw\.js$/, '');
+if (!BASE.endsWith('/')) BASE += '/';
 const urlsToCache = [
   BASE,
   BASE + 'index.html',

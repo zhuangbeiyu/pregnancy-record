@@ -13,14 +13,14 @@
     <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=8">
     <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png?v=8">
     <title>孕期工作台</title>
-    <link rel="stylesheet" href="styles.css?v=20260807m">
+    <link rel="stylesheet" href="styles.css?v=20260807n">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 <body>
     <script>
         // 强制清理旧 Service Worker，避免 stale 缓存导致看不到新版本
         (function() {
-            var CURRENT_SW_VERSION = 'v12';
+            var CURRENT_SW_VERSION = 'v13';
             if ('serviceWorker' in navigator) {
                 navigator.serviceWorker.getRegistrations().then(function(regs) {
                     if (regs.length && localStorage.getItem('swCleanedVersion') !== CURRENT_SW_VERSION) {
@@ -717,7 +717,7 @@
     <script src="app.js?v=20260807c"></script>
     <script>
         if ('serviceWorker' in navigator) {
-            navigator.serviceWorker.register('sw.js')
+            navigator.serviceWorker.register('sw.js?v=13')
                 .then(reg => console.log('SW registered'))
                 .catch(err => console.log('SW failed', err));
         }
